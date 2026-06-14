@@ -34,37 +34,37 @@ export default function Navbar() {
   return (
     <>
       {/* ─── Floating Hamburger Button (always visible) ─── */}
-      <motion.button
+      <button
         onClick={() => setMenuOpen(true)}
-        className="fixed top-6 right-6 z-50 w-12 h-12 rounded-xl bg-[#111827]/80 border border-white/[0.1] backdrop-blur-xl flex flex-col items-center justify-center gap-[5px] cursor-pointer shadow-lg hover:shadow-[0_0_20px_rgba(34,197,94,0.15)] hover:border-[#22C55E]/30 transition-all duration-300 group"
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
+        className="fixed top-6 right-6 z-50 w-12 h-12 rounded-xl bg-[#111827]/80 border border-white/[0.1] backdrop-blur-xl flex flex-col items-center justify-center gap-[5px] cursor-pointer shadow-lg hover:shadow-[0_0_20px_rgba(34,197,94,0.15)] hover:border-[#22C55E]/30 transition-all duration-300 hover:scale-105 active:scale-95 group"
         style={{ display: menuOpen ? 'none' : 'flex' }}
       >
         {/* Three animated lines */}
-        <motion.span
+        <span
           className="block w-5 h-[2px] bg-[#F9FAFB] rounded-full group-hover:bg-[#22C55E] transition-colors duration-300"
         />
-        <motion.span
+        <span
           className="block w-4 h-[2px] bg-[#9CA3AF] rounded-full group-hover:bg-[#22C55E] transition-colors duration-300"
         />
-        <motion.span
+        <span
           className="block w-5 h-[2px] bg-[#F9FAFB] rounded-full group-hover:bg-[#22C55E] transition-colors duration-300"
         />
-      </motion.button>
+      </button>
 
       {/* ─── Full-screen Slide-out Menu Panel ─── */}
       <AnimatePresence>
         {menuOpen && (
-          <div className="fixed inset-0 z-[60]">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[60]"
+          >
             {/* Dark Overlay */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
+            <div
               onClick={() => setMenuOpen(false)}
-              className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+              className="absolute inset-0 bg-black/70 backdrop-blur-sm cursor-pointer"
             />
 
             {/* Slide-in Panel */}
@@ -168,7 +168,7 @@ export default function Navbar() {
                 </Link>
               </motion.div>
             </motion.div>
-          </div>
+          </motion.div>
         )}
       </AnimatePresence>
     </>

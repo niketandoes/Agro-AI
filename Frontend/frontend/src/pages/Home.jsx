@@ -257,73 +257,61 @@ export default function Home() {
 
   /* ── Hero stat data ── */
   const heroStats = [
-    { value: '95%', label: 'Soil Analysis Accuracy' },
-    { value: '40%', label: 'Water Savings' },
-    { value: '30%', label: 'Fertilizer Reduction' },
-    { value: '24/7', label: 'Field Monitoring' },
+    { value: '95%', label: t.home.stats.soilAccuracy },
+    { value: '40%', label: t.home.stats.waterSavings },
+    { value: '30%', label: t.home.stats.fertilizerReduction },
+    { value: '24/7', label: t.home.stats.monitoring },
   ];
 
   /* ── Problem vs Solution data ── */
-  const traditionalFarming = [
-    'Manual soil testing',
-    'Water wastage',
-    'Excess fertilizer usage',
-    'High labor dependency',
-    'Limited monitoring',
-  ];
-  const aiPrecisionFarming = [
-    'Real-time soil analysis',
-    'Smart irrigation',
-    'Precision fertilizer management',
-    'Autonomous monitoring',
-    'AI recommendations',
-  ];
+  const traditionalFarming = t.home.traditionalPoints;
+  const aiPrecisionFarming = t.home.aiPoints;
 
   /* ── Rover Process Steps ── */
   const roverSteps = [
-    { icon: <HiOutlineSignal className="text-2xl" />, title: 'Scan Soil', desc: 'Multi-spectral sensors probe soil composition in real-time' },
-    { icon: <FiDatabase className="text-2xl" />, title: 'Analyze Data', desc: 'Raw sensor data processed through edge computing pipeline' },
-    { icon: <HiOutlineCpuChip className="text-2xl" />, title: 'AI Prediction', desc: 'Deep learning models generate actionable predictions' },
-    { icon: <FiCpu className="text-2xl" />, title: 'Decision Engine', desc: 'Autonomous decision-making based on multi-factor analysis' },
-    { icon: <FiZap className="text-2xl" />, title: 'Precision Action', desc: 'Targeted intervention with millimeter-level accuracy' },
+    { icon: <HiOutlineSignal className="text-2xl" />, title: t.home.steps.step1Title, desc: t.home.steps.step1Desc },
+    { icon: <FiDatabase className="text-2xl" />, title: t.home.steps.step2Title, desc: t.home.steps.step2Desc },
+    { icon: <HiOutlineCpuChip className="text-2xl" />, title: t.home.steps.step3Title, desc: t.home.steps.step3Desc },
+    { icon: <FiCpu className="text-2xl" />, title: t.home.steps.step4Title, desc: t.home.steps.step4Desc },
+    { icon: <FiZap className="text-2xl" />, title: t.home.steps.step5Title, desc: t.home.steps.step5Desc },
   ];
 
   /* ── AI Capabilities ── */
   const capabilities = [
     {
       icon: <HiOutlineBeaker className="text-3xl" />,
-      title: 'Soil Analysis',
-      desc: 'Multi-spectral sensors analyze pH, moisture, nitrogen, phosphorus, and potassium levels with laboratory-grade precision.',
+      title: t.home.capabilities.soilTitle,
+      desc: t.home.capabilities.soilDesc,
       color: '#22C55E',
     },
     {
       icon: <HiOutlineBugAnt className="text-3xl" />,
-      title: 'Disease Detection',
-      desc: 'Computer vision models trained on 500K+ images identify plant diseases, pest infestations, and nutrient deficiencies instantly.',
+      title: t.home.capabilities.diseaseTitle,
+      desc: t.home.capabilities.diseaseDesc,
       color: '#06B6D4',
     },
     {
       icon: <FiDroplet className="text-3xl" />,
-      title: 'Smart Irrigation',
-      desc: 'AI-driven irrigation scheduling based on soil moisture, weather forecasts, and crop water requirements to minimize waste.',
+      title: t.home.capabilities.irrigationTitle,
+      desc: t.home.capabilities.irrigationDesc,
       color: '#3B82F6',
     },
     {
       icon: <FiTarget className="text-3xl" />,
-      title: 'Precision Fertilization',
-      desc: 'Variable-rate application delivers exact nutrients where needed, reducing waste and environmental impact by up to 40%.',
+      title: t.home.capabilities.fertilizationTitle,
+      desc: t.home.capabilities.fertilizationDesc,
       color: '#8B5CF6',
     },
     {
       icon: <FiNavigation className="text-3xl" />,
-      title: 'GPS Navigation',
-      desc: 'RTK-GPS with centimeter-level accuracy enables autonomous path planning across complex field geometries.',
+      title: t.home.capabilities.gpsTitle,
+      desc: t.home.capabilities.gpsDesc,
       color: '#F59E0B',
     },
     {
       icon: <FiBarChart2 className="text-3xl" />,
-      title: 'Farm Intelligence Dashboard',
-      desc: 'Unified command center with real-time analytics, predictive insights, and historical trend analysis.',
+      title: t.home.capabilities.dashboardTitle,
+      desc: t.home.capabilities.dashboardDesc,
       color: '#EC4899',
     },
   ];
@@ -332,35 +320,43 @@ export default function Home() {
   const futurePhases = [
     {
       phase: 'Phase 1',
-      title: 'Autonomous Rover',
-      desc: 'Self-navigating rover with real-time soil analysis and precision intervention capabilities.',
+      title: t.home.phases.phase1Title,
+      desc: t.home.phases.phase1Desc,
       status: 'Active',
     },
     {
       phase: 'Phase 2',
-      title: 'Disease Detection AI',
-      desc: 'Advanced computer vision for instant plant pathology diagnosis and treatment recommendations.',
+      title: t.home.phases.phase2Title,
+      desc: t.home.phases.phase2Desc,
       status: 'In Development',
     },
     {
       phase: 'Phase 3',
-      title: 'Smart Farm Mapping',
-      desc: 'Complete 3D terrain mapping with zone-based management and variable-rate application zones.',
+      title: t.home.phases.phase3Title,
+      desc: t.home.phases.phase3Desc,
       status: 'Planned',
     },
     {
       phase: 'Phase 4',
-      title: 'Multi-Rover Collaboration',
-      desc: 'Coordinated fleet operations with swarm intelligence for large-scale agricultural operations.',
+      title: t.home.phases.phase4Title,
+      desc: t.home.phases.phase4Desc,
       status: 'Research',
     },
     {
       phase: 'Phase 5',
-      title: 'Fully Autonomous Farms',
-      desc: 'End-to-end farm automation with zero human intervention from planting to harvesting.',
+      title: t.home.phases.phase5Title,
+      desc: t.home.phases.phase5Desc,
       status: 'Vision',
     },
   ];
+
+  const statusKeyMap = {
+    'Active': 'active',
+    'In Development': 'inDevelopment',
+    'Planned': 'planned',
+    'Research': 'research',
+    'Vision': 'vision'
+  };
 
   return (
     <div className="min-h-screen bg-[#030712] text-[#F9FAFB] overflow-x-hidden" style={{ fontFamily: "'Inter', 'Segoe UI', system-ui, sans-serif" }}>
@@ -389,7 +385,7 @@ export default function Home() {
         <div className="relative z-10 max-w-7xl mx-auto w-full py-20 lg:py-0">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
             {/* Left content */}
-            <div className="space-y-8">
+            <div className="space-y-8 text-center lg:text-left flex flex-col items-center lg:items-start">
               {/* Badge */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -404,22 +400,12 @@ export default function Home() {
 
               {/* Headline */}
               <motion.h1
-                className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold leading-[1.08] tracking-tight"
+                className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold leading-[1.15] tracking-tight text-[#F9FAFB]"
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.15 }}
               >
-                {currentLang === 'en' ? (
-                  <>
-                    Autonomous{' '}
-                    <span className="bg-gradient-to-r from-[#22C55E] to-[#06B6D4] bg-clip-text text-transparent">
-                      Intelligence
-                    </span>{' '}
-                    for Sustainable Farming
-                  </>
-                ) : (
-                  t.home.heroTitle
-                )}
+                {t.home.heroTitle}
               </motion.h1>
 
               {/* Subheadline */}
@@ -434,7 +420,7 @@ export default function Home() {
 
               {/* Buttons */}
               <motion.div
-                className="flex flex-wrap gap-4"
+                className="flex flex-wrap gap-4 justify-center lg:justify-start"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.45 }}
@@ -456,11 +442,11 @@ export default function Home() {
               </motion.div>
 
               {/* Stats Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 w-full justify-center text-center lg:text-left">
                 {heroStats.map((stat, i) => (
                   <motion.div
                     key={stat.label}
-                    className="relative p-4 rounded-xl border border-white/[0.06] bg-white/[0.03] backdrop-blur-sm"
+                    className="relative p-4 rounded-xl border border-white/[0.06] bg-white/[0.03] backdrop-blur-sm flex flex-col items-center lg:items-start"
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.6 + i * 0.1 }}
@@ -502,13 +488,10 @@ export default function Home() {
         <div className="max-w-7xl mx-auto">
           <FadeInUp className="text-center mb-16">
             <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#06B6D4]/30 bg-[#06B6D4]/10 text-[#06B6D4] text-sm font-medium mb-6">
-              Why Change?
+              {t.home.whyChange}
             </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
-              The Shift to{' '}
-              <span className="bg-gradient-to-r from-[#22C55E] to-[#06B6D4] bg-clip-text text-transparent">
-                Intelligent Agriculture
-              </span>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#F9FAFB]">
+              {t.home.shiftTitle}
             </h2>
           </FadeInUp>
 
@@ -527,7 +510,7 @@ export default function Home() {
                   <div className="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center">
                     <FiXCircle className="text-red-400 text-xl" />
                   </div>
-                  <h3 className="text-xl font-semibold text-[#F9FAFB]">Traditional Farming</h3>
+                  <h3 className="text-xl font-semibold text-[#F9FAFB]">{t.home.traditionalTitle}</h3>
                 </div>
                 <ul className="space-y-4">
                   {traditionalFarming.map((item, i) => (
@@ -549,7 +532,7 @@ export default function Home() {
                 <div className="mt-8 pt-6 border-t border-white/[0.06]">
                   <div className="flex items-center gap-2 text-red-400/80 text-sm">
                     <FiTrendingUp className="rotate-180" />
-                    <span>Declining efficiency & sustainability</span>
+                    <span>{t.home.traditionalFooter}</span>
                   </div>
                 </div>
               </motion.div>
@@ -569,7 +552,7 @@ export default function Home() {
                   <div className="w-10 h-10 rounded-xl bg-[#22C55E]/10 border border-[#22C55E]/20 flex items-center justify-center">
                     <FiCheckCircle className="text-[#22C55E] text-xl" />
                   </div>
-                  <h3 className="text-xl font-semibold text-[#F9FAFB]">AI Precision Farming</h3>
+                  <h3 className="text-xl font-semibold text-[#F9FAFB]">{t.home.aiTitle}</h3>
                 </div>
                 <ul className="space-y-4">
                   {aiPrecisionFarming.map((item, i) => (
@@ -591,7 +574,7 @@ export default function Home() {
                 <div className="mt-8 pt-6 border-t border-white/[0.06]">
                   <div className="flex items-center gap-2 text-[#22C55E]/80 text-sm">
                     <FiTrendingUp />
-                    <span>Maximized yield & sustainability</span>
+                    <span>{t.home.aiFooter}</span>
                   </div>
                 </div>
               </motion.div>
@@ -607,13 +590,10 @@ export default function Home() {
         <div className="max-w-7xl mx-auto">
           <FadeInUp className="text-center mb-20">
             <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#22C55E]/30 bg-[#22C55E]/10 text-[#22C55E] text-sm font-medium mb-6">
-              Under the Hood
+              {t.home.underHood}
             </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
-              How the Rover{' '}
-              <span className="bg-gradient-to-r from-[#22C55E] to-[#06B6D4] bg-clip-text text-transparent">
-                Thinks and Acts
-              </span>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#F9FAFB]">
+              {t.home.howRoverTitle}
             </h2>
           </FadeInUp>
 
@@ -668,7 +648,9 @@ export default function Home() {
                       {step.icon}
                     </div>
                     <div>
-                      <span className="text-[#06B6D4] text-xs font-mono font-semibold uppercase tracking-wider">Step {i + 1}</span>
+                      <span className="text-[#06B6D4] text-xs font-mono font-semibold uppercase tracking-wider">
+                        {currentLang === 'en' ? `Step ${i + 1}` : currentLang === 'hi' ? `चरण ${i + 1}` : `पायरी ${i + 1}`}
+                      </span>
                       <h4 className="text-[#F9FAFB] font-semibold text-lg mt-1">{step.title}</h4>
                       <p className="text-[#9CA3AF] text-sm mt-1 leading-relaxed">{step.desc}</p>
                     </div>
@@ -687,16 +669,13 @@ export default function Home() {
         <div className="max-w-7xl mx-auto">
           <FadeInUp className="text-center mb-16">
             <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#06B6D4]/30 bg-[#06B6D4]/10 text-[#06B6D4] text-sm font-medium mb-6">
-              Core Capabilities
+              {t.home.coreCapabilities}
             </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
-              Powered by{' '}
-              <span className="bg-gradient-to-r from-[#22C55E] to-[#06B6D4] bg-clip-text text-transparent">
-                Advanced AI
-              </span>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#F9FAFB]">
+              {t.home.poweredByAI}
             </h2>
             <p className="text-[#9CA3AF] text-lg mt-4 max-w-2xl mx-auto">
-              Six core intelligence modules working in harmony to transform every aspect of agricultural operations.
+              {t.home.capabilitiesSubtitle}
             </p>
           </FadeInUp>
 
@@ -754,22 +733,19 @@ export default function Home() {
         <div className="max-w-5xl mx-auto relative z-10" ref={metricsRef}>
           <FadeInUp className="text-center mb-16">
             <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#22C55E]/30 bg-[#22C55E]/10 text-[#22C55E] text-sm font-medium mb-6">
-              Proven Impact
+              {t.home.provenImpact}
             </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
-              Measurable{' '}
-              <span className="bg-gradient-to-r from-[#22C55E] to-[#06B6D4] bg-clip-text text-transparent">
-                Results
-              </span>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#F9FAFB]">
+              {t.home.measurableResults}
             </h2>
           </FadeInUp>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { value: waterCount, suffix: '%', label: 'Water Saved', color: '#06B6D4', icon: <FiDroplet /> },
-              { value: fertCount, suffix: '%', label: 'Fertilizer Saved', color: '#22C55E', icon: <HiOutlineBeaker /> },
-              { value: laborCount, suffix: '%', label: 'Reduced Manual Labor', color: '#8B5CF6', icon: <FiActivity /> },
-              { value: '3', suffix: 'X', label: 'Faster Monitoring', color: '#F59E0B', icon: <FiZap />, isStatic: true },
+              { value: waterCount, suffix: '%', label: t.home.metrics.waterSaved, color: '#06B6D4', icon: <FiDroplet /> },
+              { value: fertCount, suffix: '%', label: t.home.metrics.fertilizerSaved, color: '#22C55E', icon: <HiOutlineBeaker /> },
+              { value: laborCount, suffix: '%', label: t.home.metrics.reducedLabor, color: '#8B5CF6', icon: <FiActivity /> },
+              { value: '3', suffix: 'X', label: t.home.metrics.fasterMonitoring, color: '#F59E0B', icon: <FiZap />, isStatic: true },
             ].map((metric, i) => (
               <FadeInUp key={metric.label} delay={0.1 * i}>
                 <motion.div
@@ -795,7 +771,7 @@ export default function Home() {
                     {metric.icon}
                   </div>
                   <div className="text-4xl sm:text-5xl font-bold mb-2" style={{ color: metric.color }}>
-                    {metric.isStatic ? metric.value : metric.value}
+                    {metric.value}
                     <span className="text-2xl sm:text-3xl">{metric.suffix}</span>
                   </div>
                   <div className="text-[#9CA3AF] text-sm font-medium">{metric.label}</div>
@@ -813,13 +789,10 @@ export default function Home() {
         <div className="max-w-4xl mx-auto">
           <FadeInUp className="text-center mb-20">
             <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#06B6D4]/30 bg-[#06B6D4]/10 text-[#06B6D4] text-sm font-medium mb-6">
-              Roadmap
+              {t.home.roadmap}
             </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
-              Building the{' '}
-              <span className="bg-gradient-to-r from-[#22C55E] to-[#06B6D4] bg-clip-text text-transparent">
-                Future of Farming
-              </span>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#F9FAFB]">
+              {t.home.futureFarmingTitle}
             </h2>
           </FadeInUp>
 
@@ -861,13 +834,13 @@ export default function Home() {
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
                           <div>
                             <span className="text-[#06B6D4] text-xs font-mono font-semibold uppercase tracking-wider">
-                              {phase.phase}
+                              {currentLang === 'en' ? phase.phase : currentLang === 'hi' ? `चरण ${i + 1}` : `चरण ${i + 1}`}
                             </span>
                             <h3 className="text-[#F9FAFB] font-semibold text-lg mt-0.5">{phase.title}</h3>
                           </div>
                           <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${colors.bg} ${colors.text} border ${colors.border} self-start`}>
                             <div className={`w-1.5 h-1.5 rounded-full ${colors.dot}`} />
-                            {phase.status}
+                            {t.home.status[statusKeyMap[phase.status]]}
                           </span>
                         </div>
                         <p className="text-[#9CA3AF] text-sm leading-relaxed">{phase.desc}</p>
@@ -902,22 +875,19 @@ export default function Home() {
               transition={{ duration: 3, repeat: Infinity }}
             >
               <HiOutlineSparkles />
-              Start Your Journey
+              {t.home.startJourney}
             </motion.div>
           </FadeInUp>
 
           <FadeInUp delay={0.1}>
-            <h2 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold tracking-tight leading-[1.1]">
-              The Future of Farming{' '}
-              <span className="bg-gradient-to-r from-[#22C55E] via-[#06B6D4] to-[#22C55E] bg-clip-text text-transparent bg-[length:200%_auto] animate-[gradient-shift_4s_ease-in-out_infinite]">
-                Starts Today
-              </span>
+            <h2 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold tracking-tight leading-[1.1] bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+              {t.home.ctaTitle}
             </h2>
           </FadeInUp>
 
           <FadeInUp delay={0.2}>
             <p className="text-lg sm:text-xl text-[#9CA3AF] mt-6 max-w-2xl mx-auto leading-relaxed">
-              Combining Artificial Intelligence, IoT, and Robotics to build sustainable agriculture for the next generation.
+              {t.home.ctaSubtitle}
             </p>
           </FadeInUp>
 
@@ -927,16 +897,16 @@ export default function Home() {
                 href="#technology"
                 className="group inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-[#22C55E] to-[#16A34A] text-white font-semibold transition-all duration-300 hover:shadow-[0_0_40px_rgba(34,197,94,0.3)] hover:scale-[1.03]"
               >
-                Explore Technology
+                {t.home.exploreTechnology}
                 <FiArrowRight className="transition-transform group-hover:translate-x-1" />
               </a>
-              <a
-                href="#demo"
+              <Link
+                to="/dashboard"
                 className="group inline-flex items-center gap-2 px-8 py-4 rounded-xl border border-white/15 bg-white/5 backdrop-blur-sm text-[#F9FAFB] font-semibold transition-all duration-300 hover:bg-white/10 hover:border-white/25 hover:scale-[1.03]"
               >
                 <FiPlay className="text-[#06B6D4]" />
-                Try Live Demo
-              </a>
+                {t.navbar.liveDemo}
+              </Link>
             </div>
           </FadeInUp>
 
@@ -944,7 +914,7 @@ export default function Home() {
           <FadeInUp delay={0.4}>
             <div className="mt-20 flex items-center justify-center gap-3 text-[#9CA3AF]/50 text-sm">
               <div className="w-12 h-px bg-gradient-to-r from-transparent to-[#22C55E]/30" />
-              <span>AI Precision Agriculture Rover</span>
+              <span>{t.home.footerText}</span>
               <div className="w-12 h-px bg-gradient-to-l from-transparent to-[#06B6D4]/30" />
             </div>
           </FadeInUp>

@@ -164,7 +164,70 @@ const TRANSLATIONS = {
     prod3DescH: 'Beneficial root symbiotic bio-inoculant.',
     prod3FreqH: 'Apply once during sowing or transplanting.',
     caseAH: 'Farmer Rohan: Managed healthy baseline yielding 28% higher tonnage.',
-    caseBH: 'Farmer Preeti: Zero disease outbreaks recorded via sensor-guided scheduling.'
+    caseBH: 'Farmer Preeti: Zero disease outbreaks recorded via sensor-guided scheduling.',
+    accuracyStat: 'Detection Accuracy',
+    trainedStat: 'Plant Images Trained',
+    classesStat: 'Disease Classes',
+    foliarDiagnosticsMap: 'Foliar Diagnostics Map',
+    heatmapDesc: 'Select a sample or upload a leaf image to generate the visual diagnostic heatmap.',
+    stepImageUpload: 'Image Upload',
+    stepPreprocessing: 'Preprocessing',
+    stepFeatureExtraction: 'Feature Extraction',
+    stepDiseaseDetection: 'Disease Detection',
+    stepConfidenceAnalysis: 'Confidence Analysis',
+    stepTreatmentGeneration: 'Treatment Generation',
+    metricsDial: 'Metrics Dial',
+    forecastingEngine: 'Forecasting Engine',
+    today: 'Today',
+    tomorrow: 'Tomorrow',
+    nextWeek: 'Next Week',
+    lowRisk: 'Low Risk',
+    recoveryBlueprint: 'Recovery Blueprint',
+    immediateCleanse: 'Immediate Cleanse',
+    treatmentDose: 'Treatment Dose',
+    irrigationSwitch: 'Irrigation Switch',
+    canopyMonitoring: 'Canopy Monitoring',
+    step1Title: 'Step 1',
+    step2Title: 'Step 2',
+    step3Title: 'Step 3',
+    step4Title: 'Step 4',
+    day1Title: 'Day 1',
+    day5Title: 'Day 5',
+    day10Title: 'Day 10',
+    day15Title: 'Day 15',
+    rehabTracking: 'Crop Rehabilitation Tracking',
+    preventionProtocols: 'Prevention Protocols',
+    improveAirflow: 'Improve Airflow',
+    avoidOverwatering: 'Avoid Overwatering',
+    rotateCrops: 'Rotate Crops',
+    cropSpacing: 'Crop Spacing',
+    agronomistTrustLogs: 'Agronomist Trust Logs',
+    reportManagement: 'Report Management',
+    appFrequency: 'Application Frequency',
+    recoveryEffectiveness: 'Recovery Effectiveness',
+    impactLabel: 'Impact',
+    case01: 'Case 01',
+    case02: 'Case 02',
+    gujaratZone: 'Zone 4 Area, Gujarat',
+    maharashtraZone: 'West Basin, Maharashtra',
+    impact1: 'Immediate pathogen barrier',
+    impact2: 'Repels vector pests & molds',
+    impact3: 'Enhances crop root microflora',
+    safeClimate: 'Low weather-induced pathogen risk. Safe climate conditions.',
+    fruitingVolume: 'Fruiting reaches full volume.',
+    bioDoseRecommender: 'AI Bio-Dose Recommender',
+    pathologyFlagged: 'Pathology Flagged',
+    healthyBaseline: 'Healthy Baseline',
+    moderate: 'MODERATE',
+    optimal: 'OPTIMAL',
+    nonePerfect: 'None / Perfect',
+    localized: 'Localized',
+    na: 'N/A',
+    registryLabel: 'AI Plant Doctor Registry',
+    pdfAlert: 'Mock Action: PDF Download Triggered Successfully!',
+    shareAlert: 'Mock Action: Report Shared Link Copied!',
+    saveAlert: 'Mock Action: Report Saved to Farm Logs Database!',
+    dragOrSelect: 'Drag Leaf PNG/JPG or Select File'
   },
   hi: {
     doctorBadge: '🌿 एआई प्लांट डॉक्टर',
@@ -271,7 +334,70 @@ const TRANSLATIONS = {
     prod3DescH: 'जड़ों के विकास में मदद करने वाला मित्र कवक।',
     prod3FreqH: 'बुवाई या रोपाई के समय एक बार उपयोग करें।',
     caseAH: 'किसान रोहन: रोवर के सहयोग से 28% अधिक पैदावार प्राप्त की।',
-    caseBH: 'किसान प्रीति: स्वचालित नमी शेड्यूलिंग से एक भी बीमारी नहीं आई।'
+    caseBH: 'किसान प्रीति: स्वचालित नमी शेड्यूलिंग से एक भी बीमारी नहीं आई।',
+    accuracyStat: 'निदान सटीकता',
+    trainedStat: 'प्रशिक्षित पौधे चित्र',
+    classesStat: 'रोग श्रेणियां',
+    foliarDiagnosticsMap: 'पर्ण निदान मानचित्र',
+    heatmapDesc: 'विजुअल डायग्नोस्टिक हीटमैप उत्पन्न करने के लिए एक नमूना चुनें या पत्ती की छवि अपलोड करें।',
+    stepImageUpload: 'छवि अपलोड',
+    stepPreprocessing: 'पूर्व-प्रसंस्करण',
+    stepFeatureExtraction: 'सुविधा निष्कर्षण',
+    stepDiseaseDetection: 'रोग पहचान',
+    stepConfidenceAnalysis: 'विश्वास विश्लेषण',
+    stepTreatmentGeneration: 'उपचार पीढ़ी',
+    metricsDial: 'मेट्रिक्स डायल',
+    forecastingEngine: 'पूर्वानुमान इंजन',
+    today: 'आज',
+    tomorrow: 'कल',
+    nextWeek: 'अगले सप्ताह',
+    lowRisk: 'कम जोखिम',
+    recoveryBlueprint: 'सुधार ब्लूप्रिंट',
+    immediateCleanse: 'तत्काल सफाई',
+    treatmentDose: 'उपचार खुराक',
+    irrigationSwitch: 'सिंचाई बदलाव',
+    canopyMonitoring: 'चंदवा निगरानी',
+    step1Title: 'चरण 1',
+    step2Title: 'चरण 2',
+    step3Title: 'चरण 3',
+    step4Title: 'चरण 4',
+    day1Title: 'दिन 1',
+    day5Title: 'दिन 5',
+    day10Title: 'दिन 10',
+    day15Title: 'दिन 15',
+    rehabTracking: 'फसल पुनर्वास ट्रैकिंग',
+    preventionProtocols: 'रोकथाम प्रोटोकॉल',
+    improveAirflow: 'वायु प्रवाह सुधारें',
+    avoidOverwatering: 'अत्यधिक सिंचाई से बचें',
+    rotateCrops: 'फसल चक्र अपनाएं',
+    cropSpacing: 'फसलों में दूरी',
+    agronomistTrustLogs: 'कृषि विशेषज्ञ ट्रस्ट लॉग',
+    reportManagement: 'रिपोर्ट प्रबंधन',
+    appFrequency: 'छिड़काव आवृत्ति',
+    recoveryEffectiveness: 'सुधार प्रभावशीलता',
+    impactLabel: 'प्रभाव',
+    case01: 'मामला 01',
+    case02: 'मामला 02',
+    gujaratZone: 'क्षेत्र 4 क्षेत्र, गुजरात',
+    maharashtraZone: 'पश्चिम बेसिन, महाराष्ट्र',
+    impact1: 'तत्काल रोगज़नक़ बाधा',
+    impact2: 'कीटों और फफूंद को रोकता है',
+    impact3: 'फसल जड़ माइक्रोफ्लोरा को बढ़ाता है',
+    safeClimate: 'कम रोगजनक जोखिम। सुरक्षित जलवायु परिस्थितियां।',
+    fruitingVolume: 'फल बनना पूरे शबाब पर है।',
+    bioDoseRecommender: 'एआई बायो-डोज अनुशंसाकर्ता',
+    pathologyFlagged: 'बीमारी पाई गई',
+    healthyBaseline: 'स्वस्थ आधार रेखा',
+    moderate: 'मध्यम',
+    optimal: 'उत्कृष्ट',
+    nonePerfect: 'कोई नहीं / उत्तम',
+    localized: 'स्थानीयकृत',
+    na: 'लागू नहीं',
+    registryLabel: 'एआई प्लांट डॉक्टर रजिस्ट्री',
+    pdfAlert: 'कृत्रिम क्रिया: पीडीएफ डाउनलोड सफलतापूर्वक शुरू किया गया!',
+    shareAlert: 'कृत्रिम क्रिया: रिपोर्ट साझा करने का लिंक कॉपी किया गया!',
+    saveAlert: 'कृत्रिम क्रिया: रिपोर्ट फार्म लॉग डेटाबेस में सहेजा गया!',
+    dragOrSelect: 'पत्ती की फाइल (PNG/JPG) यहाँ खींचें या चुनें'
   },
   mr: {
     doctorBadge: '🌿 एआय प्लांट डॉक्टर',
@@ -376,7 +502,70 @@ const TRANSLATIONS = {
     prod2FreqH: 'दर १४ दिवसांनी पानांवर फवारणी करा.',
     prod3NameH: 'मायकोरायझा जैविक बुरशी',
     prod3DescH: 'मुळांच्या वाढीसाठी फायदेशीर जिवाणू खत.',
-    prod3FreqH: 'लागवड करताना एकदाच मातीत द्या.'
+    prod3FreqH: 'लागवड करताना एकदाच मातीत द्या.',
+    accuracyStat: 'निदान अचूकता',
+    trainedStat: 'प्रशिक्षित पानांचे फोटो',
+    classesStat: 'रोगांचे प्रकार',
+    foliarDiagnosticsMap: 'पानांचे रोग निदान नकाशा',
+    heatmapDesc: 'व्हिज्युअल रोग निदान नकाशा तयार करण्यासाठी पानाचा फोटो अपलोड करा किंवा नमुना निवडा.',
+    stepImageUpload: 'छायाचित्र अपलोड',
+    stepPreprocessing: 'पूर्व-प्रक्रिया',
+    stepFeatureExtraction: 'वैशिष्ट्य निष्कर्ष',
+    stepDiseaseDetection: 'रोग ओळख',
+    stepConfidenceAnalysis: 'अचूकता विश्लेषण',
+    stepTreatmentGeneration: 'उपचार शिफारस',
+    metricsDial: 'मोजमाप डायल',
+    forecastingEngine: 'हवामान अंदाज इंजिन',
+    today: 'आज',
+    tomorrow: 'उद्या',
+    nextWeek: 'पुढील आठवड्यात',
+    lowRisk: 'कमी धोका',
+    recoveryBlueprint: 'सुधारणा आराखडा',
+    immediateCleanse: 'त्वरित स्वच्छता',
+    treatmentDose: 'उपचार डोस',
+    irrigationSwitch: 'सिंचन बदल',
+    canopyMonitoring: 'पिक देखरेख',
+    step1Title: 'पायरी १',
+    step2Title: 'पायरी २',
+    step3Title: 'पायरी ३',
+    step4Title: 'पायरी ४',
+    day1Title: 'दिवस १',
+    day5Title: 'दिवस ५',
+    day10Title: 'दिवस १०',
+    day15Title: 'दिवस १५',
+    rehabTracking: 'पीक सुधारणा ट्रॅकिंग',
+    preventionProtocols: 'प्रतिबंधात्मक नियम',
+    improveAirflow: 'हवा खेळती ठेवा',
+    avoidOverwatering: 'जास्त पाणी देणे टाळा',
+    rotateCrops: 'पिकांची अदलाबदल',
+    cropSpacing: 'पिकांमधील अंतर',
+    agronomistTrustLogs: 'कृषी शास्त्रज्ञ यशोगाथा',
+    reportManagement: 'अहवाल व्यवस्थापन',
+    appFrequency: 'वापरण्याची वारंवारता',
+    recoveryEffectiveness: 'गुणकारकता दर',
+    impactLabel: 'परिणाम',
+    case01: 'केस ०१',
+    case02: 'केस ०२',
+    gujaratZone: 'झोन ४ क्षेत्र, गुजरात',
+    maharashtraZone: 'पश्चिम खोरे, महाराष्ट्र',
+    impact1: 'बुरशीचा प्रादुर्भाव त्वरित रोखतो',
+    impact2: 'कीड आणि बुरशी प्रतिबंधित करतो',
+    impact3: 'मुळांच्या निरोगी वाढीस चालना देतो',
+    safeClimate: 'बुरशी पसरण्याचा कमी धोका. हवामान सुरक्षित आहे.',
+    fruitingVolume: 'पिकाला पूर्ण फळधारणा झाली आहे.',
+    bioDoseRecommender: 'एआई बायो-डोस शिफारस यंत्रणा',
+    pathologyFlagged: 'रोगग्रस्त आढळले',
+    healthyBaseline: 'स्वस्थ आधार रेखा',
+    moderate: 'मध्यम',
+    optimal: 'उत्कृष्ट',
+    nonePerfect: 'काहीही नाही / उत्तम',
+    localized: 'स्थानिककृत',
+    na: 'लागू नाही',
+    registryLabel: 'एआय प्लांट डॉक्टर नोंदणी',
+    pdfAlert: 'काल्पनिक कृती: पीडीएफ यशस्विरित्या डाऊनलोड झाली!',
+    shareAlert: 'काल्पनिक कृती: अहवाल शेअर लिंक कॉपी केली!',
+    saveAlert: 'काल्पनिक कृती: अहवाल फार्म लॉग डेटाबेसमध्ये जतन केला!',
+    dragOrSelect: 'पानाची फाईल (PNG/JPG) येथे ड्रॅग करा किंवा निवडा'
   },
   ta: {
     doctorBadge: '🌿 AI தாவர மருத்துவர்',
@@ -714,12 +903,12 @@ export default function DiseaseDetection() {
 
   // Pipeline execution animation loop
   const pipelineSteps = [
-    'Image Upload',
-    'Preprocessing',
-    'Feature Extraction',
-    'Disease Detection',
-    'Confidence Analysis',
-    'Treatment Generation'
+    activeTrans.stepImageUpload || 'Image Upload',
+    activeTrans.stepPreprocessing || 'Preprocessing',
+    activeTrans.stepFeatureExtraction || 'Feature Extraction',
+    activeTrans.stepDiseaseDetection || 'Disease Detection',
+    activeTrans.stepConfidenceAnalysis || 'Confidence Analysis',
+    activeTrans.stepTreatmentGeneration || 'Treatment Generation'
   ];
 
   useEffect(() => {
@@ -791,9 +980,9 @@ export default function DiseaseDetection() {
                 {/* Accuracy Metrics */}
                 <div className="grid grid-cols-3 gap-4 pt-4">
                   {[
-                    { label: 'Detection Accuracy', value: '96.4%', border: 'border-emerald-500/20 bg-emerald-500/5 text-emerald-400' },
-                    { label: 'Plant Images Trained', value: '50,000+', border: 'border-cyan-500/20 bg-cyan-500/5 text-cyan-400' },
-                    { label: 'Disease Classes', value: '25+', border: 'border-purple-500/20 bg-purple-500/5 text-purple-400' }
+                    { label: activeTrans.accuracyStat || 'Detection Accuracy', value: '96.4%', border: 'border-emerald-500/20 bg-emerald-500/5 text-emerald-400' },
+                    { label: activeTrans.trainedStat || 'Plant Images Trained', value: '50,000+', border: 'border-cyan-500/20 bg-cyan-500/5 text-cyan-400' },
+                    { label: activeTrans.classesStat || 'Disease Classes', value: '25+', border: 'border-purple-500/20 bg-purple-500/5 text-purple-400' }
                   ].map((stat, i) => (
                     <div key={i} className={`p-3.5 rounded-xl border flex flex-col justify-between ${stat.border}`}>
                       <span className="text-[10px] text-[#9CA3AF] uppercase block font-mono tracking-wider">{stat.label}</span>
@@ -894,7 +1083,7 @@ export default function DiseaseDetection() {
                         <FiUpload className="text-[#22C55E] text-xl" />
                       </div>
                       <span className="text-sm font-semibold text-[#F9FAFB] block">{activeTrans.uploadZoneText}</span>
-                      <span className="text-[10px] text-[#9CA3AF] mt-1.5 block">Drag Leaf PNG/JPG or Select File</span>
+                      <span className="text-[10px] text-[#9CA3AF] mt-1.5 block">{activeTrans.dragOrSelect || 'Drag Leaf PNG/JPG or Select File'}</span>
                     </div>
 
                     <input
@@ -936,7 +1125,7 @@ export default function DiseaseDetection() {
             <div className="lg:col-span-5">
               <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl h-full flex flex-col justify-between">
                 <div>
-                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">Foliar Diagnostics Map</span>
+                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.foliarDiagnosticsMap}</span>
                   <h2 className="text-lg font-bold text-[#F9FAFB] mb-4">{activeTrans.heatmapTitle}</h2>
                   
                   {previewUrl ? (
@@ -987,7 +1176,7 @@ export default function DiseaseDetection() {
                   ) : (
                     <div className="w-full h-64 rounded-xl border border-white/5 bg-[#030712]/50 flex flex-col items-center justify-center text-[#9CA3AF] text-center">
                       <FiCamera className="text-3xl text-white/10 mb-2" />
-                      <span className="text-xs">Select a sample or upload a leaf image to generate the visual diagnostic heatmap.</span>
+                      <span className="text-xs">{activeTrans.heatmapDesc}</span>
                     </div>
                   )}
                 </div>
@@ -1004,13 +1193,13 @@ export default function DiseaseDetection() {
                     <div className="text-center">
                       <span className="text-[#9CA3AF] block">{activeTrans.leafDamage}</span>
                       <span className="font-bold text-[#F9FAFB] block mt-0.5">
-                        {simulationMode === 'diseased' ? 'Moderate' : 'None / Perfect'}
+                        {simulationMode === 'diseased' ? activeTrans.severityVal : activeTrans.nonePerfect}
                       </span>
                     </div>
                     <div className="text-right">
                       <span className="text-[#9CA3AF] block">{activeTrans.spreadPattern}</span>
                       <span className="font-bold text-[#F9FAFB] block mt-0.5">
-                        {simulationMode === 'diseased' ? 'Localized' : 'N/A'}
+                        {simulationMode === 'diseased' ? activeTrans.localized : activeTrans.na}
                       </span>
                     </div>
                   </div>
@@ -1093,7 +1282,7 @@ export default function DiseaseDetection() {
                   <div>
                     <div className="flex justify-between items-start mb-6 border-b border-white/5 pb-4">
                       <div>
-                        <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">AI plant doctor registry</span>
+                        <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.registryLabel || 'AI Plant Doctor Registry'}</span>
                         <h2 className="text-2xl font-black text-[#F9FAFB] tracking-wide">{activeTrans.reportTitle}</h2>
                       </div>
                       <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
@@ -1101,7 +1290,7 @@ export default function DiseaseDetection() {
                           ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
                           : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                       }`}>
-                        {simulationMode === 'diseased' ? 'Pathology Flagged' : 'Healthy Baseline'}
+                        {simulationMode === 'diseased' ? activeTrans.pathologyFlagged : activeTrans.healthyBaseline}
                       </span>
                     </div>
 
@@ -1166,7 +1355,7 @@ export default function DiseaseDetection() {
                 {/* Severity Circular Meter */}
                 <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl flex flex-col items-center justify-between">
                   <div className="w-full text-left mb-2">
-                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">Metrics Dial</span>
+                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.metricsDial || 'Metrics Dial'}</span>
                     <h3 className="text-base font-bold text-[#F9FAFB]">{activeTrans.severityMeterTitle}</h3>
                   </div>
 
@@ -1205,7 +1394,7 @@ export default function DiseaseDetection() {
                         {simulationMode === 'diseased' ? '45%' : '98%'}
                       </span>
                       <span className="text-[10px] text-[#9CA3AF] block font-mono uppercase mt-0.5">
-                        {simulationMode === 'diseased' ? 'MODERATE' : 'OPTIMAL'}
+                        {simulationMode === 'diseased' ? activeTrans.moderate : activeTrans.optimal}
                       </span>
                     </div>
                   </div>
@@ -1229,34 +1418,34 @@ export default function DiseaseDetection() {
                 {/* Weather Forecast (Section 10) */}
                 <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl">
                   <div className="mb-4">
-                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">Forecasting Engine</span>
+                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.forecastingEngine || 'Forecasting Engine'}</span>
                     <h3 className="text-base font-bold text-[#F9FAFB]">{activeTrans.weatherTitle}</h3>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 text-center text-xs mb-4">
                     <div className="p-2.5 rounded-lg border border-white/5 bg-white/[0.01]">
-                      <span className="text-[#9CA3AF] block">Today</span>
+                      <span className="text-[#9CA3AF] block">{activeTrans.today || 'Today'}</span>
                       <span className={`font-bold block mt-1.5 ${simulationMode === 'diseased' ? 'text-yellow-400' : 'text-green-400'}`}>
-                        {simulationMode === 'diseased' ? activeTrans.forecastToday : 'Low'}
+                        {simulationMode === 'diseased' ? activeTrans.forecastToday : activeTrans.lowRisk}
                       </span>
                     </div>
                     <div className="p-2.5 rounded-lg border border-white/5 bg-white/[0.01]">
-                      <span className="text-[#9CA3AF] block">Tomorrow</span>
+                      <span className="text-[#9CA3AF] block">{activeTrans.tomorrow || 'Tomorrow'}</span>
                       <span className={`font-bold block mt-1.5 ${simulationMode === 'diseased' ? 'text-red-400' : 'text-green-400'}`}>
-                        {simulationMode === 'diseased' ? activeTrans.forecastTom : 'Low'}
+                        {simulationMode === 'diseased' ? activeTrans.forecastTom : activeTrans.lowRisk}
                       </span>
                     </div>
                     <div className="p-2.5 rounded-lg border border-white/5 bg-white/[0.01]">
-                      <span className="text-[#9CA3AF] block">Next Week</span>
+                      <span className="text-[#9CA3AF] block">{activeTrans.nextWeek || 'Next Week'}</span>
                       <span className="text-green-400 font-bold block mt-1.5">
-                        {simulationMode === 'diseased' ? activeTrans.forecastWeek : 'Low'}
+                        {simulationMode === 'diseased' ? activeTrans.forecastWeek : activeTrans.lowRisk}
                       </span>
                     </div>
                   </div>
 
                   <div className="p-3 rounded-lg border border-white/5 bg-white/[0.02] text-[11px] text-[#9CA3AF] flex items-start gap-2 leading-relaxed">
                     <FiCloudRain className="text-cyan-400 text-sm mt-0.5 shrink-0 animate-bounce" />
-                    <p>{simulationMode === 'diseased' ? activeTrans.weatherDesc : 'Low weather-induced pathogen risk. Safe climate conditions.'}</p>
+                    <p>{simulationMode === 'diseased' ? activeTrans.weatherDesc : activeTrans.safeClimate}</p>
                   </div>
                 </div>
 
@@ -1266,17 +1455,17 @@ export default function DiseaseDetection() {
             {/* SECTION 7 — AI TREATMENT PLAN ROADMAP */}
             <section className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl">
               <div className="mb-6">
-                <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">Recovery Blueprint</span>
+                <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.recoveryBlueprint || 'Recovery Blueprint'}</span>
                 <h2 className="text-xl font-bold text-[#F9FAFB]">{activeTrans.treatmentTitle}</h2>
               </div>
 
               {/* Stepped Timeline Design */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 relative">
                 {[
-                  { step: 'Step 1', title: 'Immediate Cleanse', text: simulationMode === 'diseased' ? activeTrans.step1 : activeTrans.step1H },
-                  { step: 'Step 2', title: 'Treatment Dose', text: simulationMode === 'diseased' ? activeTrans.step2 : activeTrans.step2H },
-                  { step: 'Step 3', title: 'Irrigation Switch', text: simulationMode === 'diseased' ? activeTrans.step3 : activeTrans.step3H },
-                  { step: 'Step 4', title: 'Canopy Monitoring', text: simulationMode === 'diseased' ? activeTrans.step4 : activeTrans.step4H }
+                  { step: activeTrans.step1Title, title: activeTrans.immediateCleanse, text: simulationMode === 'diseased' ? activeTrans.step1 : activeTrans.step1H },
+                  { step: activeTrans.step2Title, title: activeTrans.treatmentDose, text: simulationMode === 'diseased' ? activeTrans.step2 : activeTrans.step2H },
+                  { step: activeTrans.step3Title, title: activeTrans.irrigationSwitch, text: simulationMode === 'diseased' ? activeTrans.step3 : activeTrans.step3H },
+                  { step: activeTrans.step4Title, title: activeTrans.canopyMonitoring, text: simulationMode === 'diseased' ? activeTrans.step4 : activeTrans.step4H }
                 ].map((roadmap, index) => (
                   <div
                     key={index}
@@ -1299,16 +1488,16 @@ export default function DiseaseDetection() {
               <div className="lg:col-span-8 space-y-8">
                 <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl">
                   <div className="mb-6">
-                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">Crop Rehabilitation Tracking</span>
+                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.rehabTracking || 'Crop Rehabilitation Tracking'}</span>
                     <h3 className="text-lg font-bold text-[#F9FAFB]">{activeTrans.recoveryTitle}</h3>
                   </div>
 
                   <div className="relative pl-6 space-y-5 border-l border-white/10">
                     {[
-                      { day: 'Day 1', desc: simulationMode === 'diseased' ? activeTrans.recDay1 : activeTrans.recDay1H },
-                      { day: 'Day 5', desc: simulationMode === 'diseased' ? activeTrans.recDay5 : activeTrans.recDay5H },
-                      { day: 'Day 10', desc: simulationMode === 'diseased' ? activeTrans.recDay10 : activeTrans.recDay10H },
-                      { day: 'Day 15', desc: simulationMode === 'diseased' ? activeTrans.recDay15 : 'Fruiting reaches full volume.' }
+                      { day: activeTrans.day1Title, desc: simulationMode === 'diseased' ? activeTrans.recDay1 : activeTrans.recDay1H },
+                      { day: activeTrans.day5Title, desc: simulationMode === 'diseased' ? activeTrans.recDay5 : activeTrans.recDay5H },
+                      { day: activeTrans.day10Title, desc: simulationMode === 'diseased' ? activeTrans.recDay10 : activeTrans.recDay10H },
+                      { day: activeTrans.day15Title, desc: simulationMode === 'diseased' ? activeTrans.recDay15 : activeTrans.fruitingVolume }
                     ].map((milestone, idx) => (
                       <div key={idx} className="relative">
                         <div className="absolute -left-[30px] top-1.5 w-3 h-3 rounded-full bg-[#22C55E] border-2 border-[#030712]" />
@@ -1322,16 +1511,16 @@ export default function DiseaseDetection() {
                 {/* Long-term prevention strategies */}
                 <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl">
                   <div className="mb-5">
-                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">Prevention Protocols</span>
+                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.preventionProtocols || 'Prevention Protocols'}</span>
                     <h3 className="text-lg font-bold text-[#F9FAFB]">{activeTrans.preventionTitle}</h3>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {[
-                      { icon: <FiWind className="text-[#22C55E]" />, title: 'Improve Airflow', text: simulationMode === 'diseased' ? activeTrans.prev1 : activeTrans.prev1H },
-                      { icon: <FiCloudRain className="text-cyan-400" />, title: 'Avoid Overwatering', text: simulationMode === 'diseased' ? activeTrans.prev2 : activeTrans.prev2H },
-                      { icon: <FiCalendar className="text-purple-400" />, title: 'Rotate Crops', text: simulationMode === 'diseased' ? activeTrans.prev3 : activeTrans.prev3H },
-                      { icon: <FiPlus className="text-amber-400" />, title: 'Crop Spacing', text: simulationMode === 'diseased' ? activeTrans.prev4 : activeTrans.prev4H }
+                      { icon: <FiWind className="text-[#22C55E]" />, title: activeTrans.improveAirflow, text: simulationMode === 'diseased' ? activeTrans.prev1 : activeTrans.prev1H },
+                      { icon: <FiCloudRain className="text-cyan-400" />, title: activeTrans.avoidOverwatering, text: simulationMode === 'diseased' ? activeTrans.prev2 : activeTrans.prev2H },
+                      { icon: <FiCalendar className="text-purple-400" />, title: activeTrans.rotateCrops, text: simulationMode === 'diseased' ? activeTrans.prev3 : activeTrans.prev3H },
+                      { icon: <FiPlus className="text-amber-400" />, title: activeTrans.cropSpacing, text: simulationMode === 'diseased' ? activeTrans.prev4 : activeTrans.prev4H }
                     ].map((strat, i) => (
                       <div key={i} className="p-4 rounded-xl border border-white/5 bg-white/[0.01] flex items-start gap-3.5 hover:border-white/10 transition-all duration-300">
                         <div className="p-2 rounded-lg bg-white/5 mt-0.5 text-base">{strat.icon}</div>
@@ -1350,20 +1539,20 @@ export default function DiseaseDetection() {
                 
                 <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl">
                   <div className="mb-4">
-                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">Agronomist Trust Logs</span>
+                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.agronomistTrustLogs || 'Agronomist Trust Logs'}</span>
                     <h3 className="text-base font-bold text-[#F9FAFB]">{activeTrans.casesTitle}</h3>
                   </div>
 
                   <div className="space-y-3.5">
                     <div className="p-3.5 rounded-xl border border-white/5 bg-white/[0.02]">
-                      <span className="text-[10px] text-emerald-400 font-bold font-mono block uppercase">Case 01</span>
+                      <span className="text-[10px] text-emerald-400 font-bold font-mono block uppercase">{activeTrans.case01 || 'Case 01'}</span>
                       <p className="text-xs text-[#F9FAFB] font-semibold mt-1">{activeTrans.caseA}</p>
-                      <span className="text-[9px] text-[#9CA3AF] block mt-1 font-mono uppercase">Zone 4 Area, Gujarat</span>
+                      <span className="text-[9px] text-[#9CA3AF] block mt-1 font-mono uppercase">{activeTrans.gujaratZone || 'Zone 4 Area, Gujarat'}</span>
                     </div>
                     <div className="p-3.5 rounded-xl border border-white/5 bg-white/[0.02]">
-                      <span className="text-[10px] text-emerald-400 font-bold font-mono block uppercase">Case 02</span>
+                      <span className="text-[10px] text-emerald-400 font-bold font-mono block uppercase">{activeTrans.case02 || 'Case 02'}</span>
                       <p className="text-xs text-[#F9FAFB] font-semibold mt-1">{activeTrans.caseB}</p>
-                      <span className="text-[9px] text-[#9CA3AF] block mt-1 font-mono uppercase">West Basin, Maharashtra</span>
+                      <span className="text-[9px] text-[#9CA3AF] block mt-1 font-mono uppercase">{activeTrans.maharashtraZone || 'West Basin, Maharashtra'}</span>
                     </div>
                   </div>
                 </div>
@@ -1371,12 +1560,12 @@ export default function DiseaseDetection() {
                 {/* Exporter triggers (Section 14) */}
                 <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl space-y-3">
                   <div className="mb-2">
-                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">Report Management</span>
+                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.reportManagement || 'Report Management'}</span>
                     <h3 className="text-base font-bold text-[#F9FAFB]">{activeTrans.downloadTitle}</h3>
                   </div>
 
                   <button
-                    onClick={() => triggerExportAlert('Mock Action: PDF Download Triggered Successfully!')}
+                    onClick={() => triggerExportAlert(activeTrans.pdfAlert || 'Mock Action: PDF Download Triggered Successfully!')}
                     className="w-full py-2.5 rounded-xl border border-white/10 bg-white/5 text-[#F9FAFB] font-semibold text-xs transition-all duration-300 hover:bg-white/10 flex items-center justify-center gap-2"
                   >
                     <FiFileText className="text-[#22C55E]" />
@@ -1384,7 +1573,7 @@ export default function DiseaseDetection() {
                   </button>
 
                   <button
-                    onClick={() => triggerExportAlert('Mock Action: Report Shared Link Copied!')}
+                    onClick={() => triggerExportAlert(activeTrans.shareAlert || 'Mock Action: Report Shared Link Copied!')}
                     className="w-full py-2.5 rounded-xl border border-white/10 bg-white/5 text-[#F9FAFB] font-semibold text-xs transition-all duration-300 hover:bg-white/10 flex items-center justify-center gap-2"
                   >
                     <FiShare2 className="text-[#06B6D4]" />
@@ -1392,7 +1581,7 @@ export default function DiseaseDetection() {
                   </button>
 
                   <button
-                    onClick={() => triggerExportAlert('Mock Action: Report Saved to Farm Logs Database!')}
+                    onClick={() => triggerExportAlert(activeTrans.saveAlert || 'Mock Action: Report Saved to Farm Logs Database!')}
                     className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#22C55E] to-[#16A34A] text-white font-semibold text-xs transition-all duration-300 hover:shadow-[0_0_20px_rgba(34,197,94,0.25)] flex items-center justify-center gap-2"
                   >
                     <FiHeart />
@@ -1419,7 +1608,7 @@ export default function DiseaseDetection() {
             {/* SECTION 12 — RECOMMENDED BIO-CONTROL PRODUCTS */}
             <section className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl">
               <div className="mb-6">
-                <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">AI Bio-Dose Recommender</span>
+                <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.bioDoseRecommender || 'AI Bio-Dose Recommender'}</span>
                 <h2 className="text-xl font-bold text-[#F9FAFB]">{activeTrans.productsTitle}</h2>
               </div>
 
@@ -1430,21 +1619,21 @@ export default function DiseaseDetection() {
                     desc: simulationMode === 'diseased' ? activeTrans.prod1Desc : activeTrans.prod1DescH,
                     freq: simulationMode === 'diseased' ? activeTrans.prod1Freq : activeTrans.prod1FreqH,
                     rating: '92%',
-                    impact: 'Immediate pathogen barrier'
+                    impact: activeTrans.impact1 || 'Immediate pathogen barrier'
                   },
                   {
                     name: simulationMode === 'diseased' ? activeTrans.prod2Name : activeTrans.prod2NameH,
                     desc: simulationMode === 'diseased' ? activeTrans.prod2Desc : activeTrans.prod2DescH,
                     freq: simulationMode === 'diseased' ? activeTrans.prod2Freq : activeTrans.prod2FreqH,
                     rating: '78%',
-                    impact: 'Repels vector pests & molds'
+                    impact: activeTrans.impact2 || 'Repels vector pests & molds'
                   },
                   {
                     name: simulationMode === 'diseased' ? activeTrans.prod3Name : activeTrans.prod3NameH,
                     desc: simulationMode === 'diseased' ? activeTrans.prod3Desc : activeTrans.prod3DescH,
                     freq: simulationMode === 'diseased' ? activeTrans.prod3Freq : activeTrans.prod3FreqH,
                     rating: '85%',
-                    impact: 'Enhances crop root microflora'
+                    impact: activeTrans.impact3 || 'Enhances crop root microflora'
                   }
                 ].map((prod, index) => (
                   <div
@@ -1460,18 +1649,18 @@ export default function DiseaseDetection() {
                       
                       <div className="space-y-2 border-t border-white/5 pt-3 text-[11px] text-[#9CA3AF]">
                         <div className="flex justify-between">
-                          <span>Application Frequency:</span>
+                          <span>{activeTrans.appFrequency || 'Application Frequency'}:</span>
                           <span className="text-[#F9FAFB] font-semibold">{prod.freq}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span>Recovery Effectiveness:</span>
+                          <span>{activeTrans.recoveryEffectiveness || 'Recovery Effectiveness'}:</span>
                           <span className="text-green-400 font-bold">{prod.rating}</span>
                         </div>
                       </div>
                     </div>
                     
                     <div className="mt-4 p-2.5 rounded-lg bg-white/[0.02] border border-white/5 text-[10px] text-[#9CA3AF] text-center font-semibold">
-                      Impact: {prod.impact}
+                      {activeTrans.impactLabel || 'Impact'}: {prod.impact}
                     </div>
                   </div>
                 ))}

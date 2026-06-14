@@ -1,13 +1,13 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  FiActivity, FiDroplet, FiCpu, FiBattery, FiWifi, FiClock,
-  FiMapPin, FiCheckCircle, FiAlertTriangle, FiAlertCircle,
+  FiActivity, FiDroplet, FiBattery, FiWifi, FiClock,
+  FiCheckCircle, FiAlertTriangle, FiAlertCircle,
   FiTrendingUp, FiTarget, FiZap, FiPlay, FiRefreshCw,
   FiMap, FiDownload, FiArrowRight, FiInfo, FiSliders,
   FiSun, FiX, FiCheck
 } from 'react-icons/fi';
-import { HiOutlineSparkles, HiOutlineCpuChip } from 'react-icons/hi2';
+import { HiOutlineSparkles } from 'react-icons/hi2';
 import { Link } from 'react-router-dom';
 import translations from '../locales';
 
@@ -40,12 +40,13 @@ function AnimatedCounter({ target, suffix = '', duration = 1500 }) {
       { threshold: 0.1 }
     );
 
-    if (elementRef.current) {
-      observer.observe(elementRef.current);
+    const el = elementRef.current;
+    if (el) {
+      observer.observe(el);
     }
 
     return () => {
-      if (elementRef.current) observer.unobserve(elementRef.current);
+      if (el) observer.unobserve(el);
     };
   }, [target, duration]);
 
@@ -54,7 +55,7 @@ function AnimatedCounter({ target, suffix = '', duration = 1500 }) {
 
 /* ─── Glowing Particles Overlay ─── */
 function GlowingParticles() {
-  const particles = useMemo(() =>
+  const [particles] = useState(() =>
     Array.from({ length: 25 }, (_, i) => ({
       id: i,
       x: Math.random() * 100,
@@ -63,7 +64,7 @@ function GlowingParticles() {
       delay: Math.random() * 5,
       duration: Math.random() * 12 + 8,
       color: i % 2 === 0 ? 'rgba(34,197,94,0.3)' : 'rgba(6,182,212,0.2)'
-    })), []);
+    })));
 
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
@@ -99,7 +100,7 @@ function GridOverlay() {
 }
 
 /* ─── 3D Virtual Plant Component ─── */
-function Plant3D({ healthState }) {
+function Plant3D({ healthState, t }) {
   const [rotate, setRotate] = useState({ x: -10, y: 45 });
   const [isDragging, setIsDragging] = useState(false);
   const [autoRotate, setAutoRotate] = useState(true);
@@ -176,9 +177,9 @@ function Plant3D({ healthState }) {
           droopAngle: 40,
           scale: 0.9,
           particles: ['rgba(245,158,11,0.3)', 'rgba(239,68,68,0.2)'],
-          label: 'Infected / Early Blight Alert',
+          label: t.dashboard.plantDigitalTwinDiseasedLabel || 'Infected / Early Blight Alert',
           labelColor: 'text-red-400',
-          desc: 'Withered structure. Fungal leaf spots simulated.',
+          desc: t.dashboard.plantDigitalTwinDiseasedDesc || 'Withered structure. Fungal leaf spots simulated.',
           growthStyle: { rotateZ: 8 }
         };
       case 'dry':
@@ -189,9 +190,9 @@ function Plant3D({ healthState }) {
           droopAngle: 50,
           scale: 0.85,
           particles: ['rgba(148,163,184,0.15)', 'rgba(59,130,246,0.1)'],
-          label: 'Dehydrated / Needs Water',
+          label: t.dashboard.plantDigitalTwinDryLabel || 'Dehydrated / Needs Water',
           labelColor: 'text-cyan-400',
-          desc: 'Severely drooped and curled foliage due to water stress.',
+          desc: t.dashboard.plantDigitalTwinDryDesc || 'Severely drooped and curled foliage due to water stress.',
           growthStyle: { rotateZ: -5 }
         };
       case 'nutrient-deficient':
@@ -202,9 +203,9 @@ function Plant3D({ healthState }) {
           droopAngle: 15,
           scale: 0.95,
           particles: ['rgba(234,179,8,0.25)', 'rgba(34,197,94,0.15)'],
-          label: 'Chlorosis / Nitrogen Deficient',
+          label: t.dashboard.plantDigitalTwinDeficientLabel || 'Chlorosis / Nitrogen Deficient',
           labelColor: 'text-yellow-400',
-          desc: 'Loss of green pigments, stunted development in leaves.',
+          desc: t.dashboard.plantDigitalTwinDeficientDesc || 'Loss of green pigments, stunted development in leaves.',
           growthStyle: { rotateZ: 3 }
         };
       case 'healthy':
@@ -216,13 +217,13 @@ function Plant3D({ healthState }) {
           droopAngle: -10, // Pointing upwards
           scale: 1.05,
           particles: ['rgba(34,197,94,0.4)', 'rgba(16,185,129,0.3)'],
-          label: 'Healthy & Vigorous',
+          label: t.dashboard.plantDigitalTwinHealthyLabel || 'Healthy & Vigorous',
           labelColor: 'text-green-400',
-          desc: 'Optimal turgor pressure. Normal chlorophyll biosynthesis.',
+          desc: t.dashboard.plantDigitalTwinHealthyDesc || 'Optimal turgor pressure. Normal chlorophyll biosynthesis.',
           growthStyle: { rotateZ: 0 }
         };
     }
-  }, [healthState]);
+  }, [healthState, t]);
 
   // Sway animation for organic feel
   const [sway, setSway] = useState(0);
@@ -239,8 +240,8 @@ function Plant3D({ healthState }) {
     <div className="relative w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 flex flex-col items-center">
       <div className="w-full flex justify-between items-center mb-3">
         <div>
-          <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">Visual Twin</span>
-          <h3 className="text-base font-semibold text-[#F9FAFB]">AI Plant Digital Twin</h3>
+          <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.visualTwin || 'Visual Twin'}</span>
+          <h3 className="text-base font-semibold text-[#F9FAFB]">{t.dashboard.plantDigitalTwin || 'AI Plant Digital Twin'}</h3>
         </div>
         <button
           onClick={() => setAutoRotate(!autoRotate)}
@@ -251,7 +252,7 @@ function Plant3D({ healthState }) {
           }`}
         >
           <FiRefreshCw className={`w-3 h-3 ${autoRotate ? 'animate-spin' : ''}`} style={{ animationDuration: '4s' }} />
-          {autoRotate ? 'Auto Rotating' : 'Rotate Paused'}
+          {autoRotate ? t.dashboard.autoRotating || 'Auto Rotating' : t.dashboard.rotatePaused || 'Rotate Paused'}
         </button>
       </div>
 
@@ -390,7 +391,7 @@ function Plant3D({ healthState }) {
         {/* Swipe instructions overlay */}
         <div className="absolute bottom-2 left-0 right-0 text-center pointer-events-none">
           <span className="text-[10px] text-[#9CA3AF]/60 bg-[#111827]/60 px-2.5 py-1 rounded-full border border-white/5 backdrop-blur-sm">
-            Drag to Rotate Digital Twin
+            {t.dashboard.dragToRotate || 'Drag to Rotate Digital Twin'}
           </span>
         </div>
       </div>
@@ -426,15 +427,48 @@ export default function Dashboard() {
 
   const t = translations[currentLang] || translations.en;
 
+  const getTranslatedZoneName = (zoneStr) => {
+    if (!zoneStr) return '';
+    if (zoneStr.includes(',')) {
+      return zoneStr.split(', ').map(z => {
+        const letter = z.replace('Zone ', '').trim();
+        return t.dashboard.zones?.[letter]?.name || z;
+      }).join(', ');
+    }
+    const letter = zoneStr.replace('Zone ', '').trim();
+    return t.dashboard.zones?.[letter]?.name || zoneStr;
+  };
+
+  const getTranslatedNitrogen = (val) => {
+    if (val === 'Optimal') return t.dashboard.optimal;
+    if (val === 'Low') return t.dashboard.deficient;
+    return val;
+  };
+
+  const getTranslatedDiseaseRisk = (val) => {
+    if (!val) return '';
+    if (val.includes('Low')) {
+      const percent = val.replace('Low ', '');
+      const lowStr = currentLang === 'mr' ? 'कमी' : currentLang === 'hi' ? 'कम' : 'Low';
+      return `${lowStr} ${percent}`;
+    }
+    if (val.includes('High')) {
+      const percent = val.replace('High ', '');
+      const highStr = currentLang === 'mr' ? 'जास्त' : currentLang === 'hi' ? 'उच्च' : 'High';
+      return `${highStr} ${percent}`;
+    }
+    return val;
+  };
+
   const [selectedZoneId, setSelectedZoneId] = useState(null);
 
   // Initial zone configuration
   const zones = useMemo(() => [
     {
       id: 'A',
-      name: 'Zone A',
-      desc: 'North Meadow',
-      status: 'Healthy',
+      name: t.dashboard.zones?.A?.name || 'Zone A',
+      desc: t.dashboard.zones?.A?.desc || 'North Meadow',
+      status: t.dashboard.zones?.A?.status || 'Healthy',
       colorClass: 'bg-green-500 border-green-400 text-green-200 shadow-green-500/20',
       textColor: 'text-green-400',
       badgeColor: 'bg-green-500/10 border-green-500/30 text-green-400',
@@ -442,15 +476,15 @@ export default function Dashboard() {
       pH: '6.8',
       nitrogen: 'Optimal',
       diseaseRisk: 'Low (1%)',
-      recommendedAction: 'No Action Needed. Conditions are stable.',
-      crop: 'Fresh Tomato',
+      recommendedAction: t.dashboard.zones?.A?.action || 'No Action Needed. Conditions are stable.',
+      crop: t.dashboard.zones?.A?.crop || 'Fresh Tomato',
       healthState: 'healthy'
     },
     {
       id: 'B',
-      name: 'Zone B',
-      desc: 'East Slopes',
-      status: 'Irrigation Required',
+      name: t.dashboard.zones?.B?.name || 'Zone B',
+      desc: t.dashboard.zones?.B?.desc || 'East Slopes',
+      status: t.dashboard.zones?.B?.status || 'Irrigation Required',
       colorClass: 'bg-blue-500 border-blue-400 text-blue-200 shadow-blue-500/20 animate-pulse',
       textColor: 'text-blue-400',
       badgeColor: 'bg-blue-500/10 border-blue-500/30 text-blue-400',
@@ -458,15 +492,15 @@ export default function Dashboard() {
       pH: '6.5',
       nitrogen: 'Optimal',
       diseaseRisk: 'Low (2%)',
-      recommendedAction: 'Soil moisture has fallen below 35%. Start drip irrigation immediately.',
-      crop: 'Thirsty Tomato',
+      recommendedAction: t.dashboard.zones?.B?.action || 'Soil moisture has fallen below 35%. Start drip irrigation immediately.',
+      crop: t.dashboard.zones?.B?.crop || 'Thirsty Tomato',
       healthState: 'dry'
     },
     {
       id: 'C',
-      name: 'Zone C',
-      desc: 'Center Basin',
-      status: 'Healthy',
+      name: t.dashboard.zones?.C?.name || 'Zone C',
+      desc: t.dashboard.zones?.C?.desc || 'Center Basin',
+      status: t.dashboard.zones?.C?.status || 'Healthy',
       colorClass: 'bg-green-500 border-green-400 text-green-200 shadow-green-500/20',
       textColor: 'text-green-400',
       badgeColor: 'bg-green-500/10 border-green-500/30 text-green-400',
@@ -474,15 +508,15 @@ export default function Dashboard() {
       pH: '6.6',
       nitrogen: 'Optimal',
       diseaseRisk: 'Low (1%)',
-      recommendedAction: 'Rover is currently active in this zone scanning soil structure.',
-      crop: 'Fresh Tomato',
+      recommendedAction: t.dashboard.zones?.C?.action || 'Rover is currently active in this zone scanning soil structure.',
+      crop: t.dashboard.zones?.C?.crop || 'Fresh Tomato',
       healthState: 'healthy'
     },
     {
       id: 'D',
-      name: 'Zone D',
-      desc: 'South Flats',
-      status: 'Needs Attention',
+      name: t.dashboard.zones?.D?.name || 'Zone D',
+      desc: t.dashboard.zones?.D?.desc || 'South Flats',
+      status: t.dashboard.zones?.D?.status || 'Needs Attention',
       colorClass: 'bg-yellow-500 border-yellow-400 text-yellow-200 shadow-yellow-500/20',
       textColor: 'text-yellow-400',
       badgeColor: 'bg-yellow-500/10 border-yellow-500/30 text-yellow-400',
@@ -490,15 +524,15 @@ export default function Dashboard() {
       pH: '6.0',
       nitrogen: 'Low',
       diseaseRisk: 'Low (4%)',
-      recommendedAction: 'Nutrient levels are depleted. Schedule nitrogen fertilizer application.',
-      crop: 'Nutrient-Starved Tomato',
+      recommendedAction: t.dashboard.zones?.D?.action || 'Nutrient levels are depleted. Schedule nitrogen fertilizer application.',
+      crop: t.dashboard.zones?.D?.crop || 'Nutrient-Starved Tomato',
       healthState: 'nutrient-deficient'
     },
     {
       id: 'E',
-      name: 'Zone E',
-      desc: 'West Orchard',
-      status: 'Critical Alert',
+      name: t.dashboard.zones?.E?.name || 'Zone E',
+      desc: t.dashboard.zones?.E?.desc || 'West Orchard',
+      status: t.dashboard.zones?.E?.status || 'Critical Alert',
       colorClass: 'bg-red-500 border-red-400 text-red-200 shadow-red-500/20 animate-bounce',
       textColor: 'text-red-400',
       badgeColor: 'bg-red-500/10 border-red-500/30 text-red-400',
@@ -506,15 +540,15 @@ export default function Dashboard() {
       pH: '6.7',
       nitrogen: 'Optimal',
       diseaseRisk: 'High (96%)',
-      recommendedAction: 'Unusual leaf spot patterns detected. Apply copper fungicide to prevent Early Blight spread.',
-      crop: 'Blighted Tomato',
+      recommendedAction: t.dashboard.zones?.E?.action || 'Unusual leaf spot patterns detected. Apply copper fungicide to prevent Early Blight spread.',
+      crop: t.dashboard.zones?.E?.crop || 'Blighted Tomato',
       healthState: 'diseased'
     },
     {
       id: 'F',
-      name: 'Zone F',
-      desc: 'Northwest Hill',
-      status: 'Healthy',
+      name: t.dashboard.zones?.F?.name || 'Zone F',
+      desc: t.dashboard.zones?.F?.desc || 'Northwest Hill',
+      status: t.dashboard.zones?.F?.status || 'Healthy',
       colorClass: 'bg-green-500 border-green-400 text-green-200 shadow-green-500/20',
       textColor: 'text-green-400',
       badgeColor: 'bg-green-500/10 border-green-500/30 text-green-400',
@@ -522,11 +556,11 @@ export default function Dashboard() {
       pH: '6.9',
       nitrogen: 'Optimal',
       diseaseRisk: 'Low (1%)',
-      recommendedAction: 'No Action Needed. Crop growth is healthy and on schedule.',
-      crop: 'Fresh Tomato',
+      recommendedAction: t.dashboard.zones?.F?.action || 'No Action Needed. Crop growth is healthy and on schedule.',
+      crop: t.dashboard.zones?.F?.crop || 'Fresh Tomato',
       healthState: 'healthy'
     }
-  ], []);
+  ], [t]);
 
   // Currently focused zone (defaults to Zone C, the active rover zone, or user choice)
   const activeZone = useMemo(() => {
@@ -536,7 +570,7 @@ export default function Dashboard() {
   // Quick actions hooks (simulations)
   const [roverActionMessage, setRoverActionMessage] = useState(null);
   const triggerAction = (actionName) => {
-    setRoverActionMessage(`Command Sent: ${actionName}...`);
+    setRoverActionMessage(`${t.dashboard.commandSent || 'Command Sent:'} ${actionName}...`);
     setTimeout(() => {
       setRoverActionMessage(null);
     }, 3000);
@@ -566,7 +600,7 @@ export default function Dashboard() {
                   <span className="text-2xl">👋</span>
                   <h1 className="text-3xl font-bold text-[#F9FAFB] tracking-tight">{t.dashboard.greeting}</h1>
                 </div>
-                <p className="text-[#9CA3AF] text-sm mt-1">Your farm is performing well today. 4 out of 6 zones are fully optimal.</p>
+                <p className="text-[#9CA3AF] text-sm mt-1">{t.dashboard.welcomeSubtitle}</p>
               </div>
 
               {/* Status Row */}
@@ -608,14 +642,14 @@ export default function Dashboard() {
               <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl">
                 <div className="flex justify-between items-center mb-6">
                   <div>
-                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">Field Operations</span>
-                    <h2 className="text-xl font-bold text-[#F9FAFB]">Interactive Farm Map</h2>
+                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.fieldOperations}</span>
+                    <h2 className="text-xl font-bold text-[#F9FAFB]">{t.dashboard.interactiveFarmMap}</h2>
                   </div>
                   <div className="flex items-center gap-4 text-xs">
-                    <span className="flex items-center gap-1.5 text-green-400"><span className="w-2.5 h-2.5 rounded-full bg-green-500" /> Healthy</span>
-                    <span className="flex items-center gap-1.5 text-blue-400"><span className="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse" /> Irrigating</span>
-                    <span className="flex items-center gap-1.5 text-yellow-400"><span className="w-2.5 h-2.5 rounded-full bg-yellow-500" /> Warning</span>
-                    <span className="flex items-center gap-1.5 text-red-400"><span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-bounce" /> Critical</span>
+                    <span className="flex items-center gap-1.5 text-green-400"><span className="w-2.5 h-2.5 rounded-full bg-green-500" /> {t.dashboard.legendHealthy || t.common.healthy}</span>
+                    <span className="flex items-center gap-1.5 text-blue-400"><span className="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse" /> {t.dashboard.legendIrrigating}</span>
+                    <span className="flex items-center gap-1.5 text-yellow-400"><span className="w-2.5 h-2.5 rounded-full bg-yellow-500" /> {t.dashboard.legendWarning || t.common.warning}</span>
+                    <span className="flex items-center gap-1.5 text-red-400"><span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-bounce" /> {t.dashboard.legendCritical || t.common.critical}</span>
                   </div>
                 </div>
 
@@ -647,7 +681,7 @@ export default function Dashboard() {
                         {/* Rover Location marker overlay */}
                         {zone.id === 'C' && (
                           <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 text-[9px] font-bold text-cyan-400 flex items-center gap-1 font-mono uppercase tracking-wider animate-pulse">
-                            <FiActivity className="w-2.5 h-2.5" /> ROVER HERE
+                            <FiActivity className="w-2.5 h-2.5" /> {t.dashboard.roverHere}
                           </div>
                         )}
 
@@ -658,11 +692,11 @@ export default function Dashboard() {
 
                         <div className="mt-8 pt-3 border-t border-white/5 flex flex-col gap-1.5">
                           <div className="flex justify-between items-center text-xs">
-                            <span className="text-[#9CA3AF]">Moisture:</span>
+                            <span className="text-[#9CA3AF]">{t.dashboard.moistureLabel || 'Moisture'}:</span>
                             <span className="font-semibold text-[#F9FAFB]">{zone.moisture}</span>
                           </div>
                           <div className="flex justify-between items-center text-xs">
-                            <span className="text-[#9CA3AF]">Crop:</span>
+                            <span className="text-[#9CA3AF]">{t.dashboard.cropLabel || 'Crop'}:</span>
                             <span className="font-mono text-[#F9FAFB] text-[10px] font-semibold">{zone.crop}</span>
                           </div>
                           <div className="flex justify-between items-center text-xs mt-1">
@@ -677,7 +711,7 @@ export default function Dashboard() {
                 </div>
 
                 <p className="text-[11px] text-[#9CA3AF] mt-4 flex items-center gap-1.5 justify-center">
-                  <FiInfo className="text-green-400" /> Click a zone to inspect its soil parameters, crop health, and digital twin on the side.
+                  <FiInfo className="text-green-400" /> {t.dashboard.clickZoneTip}
                 </p>
               </div>
             </section>
@@ -689,11 +723,11 @@ export default function Dashboard() {
                 
                 <div className="flex justify-between items-center mb-6">
                   <div>
-                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">AI Operations Center</span>
+                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.aiOpsCenter || 'AI Operations Center'}</span>
                     <h2 className="text-xl font-bold text-[#F9FAFB]">{t.dashboard.recommendations}</h2>
                   </div>
                   <span className="px-3 py-1 rounded-full border border-[#22C55E]/20 bg-[#22C55E]/5 text-[10px] font-bold text-[#22C55E] tracking-wider uppercase flex items-center gap-1.5">
-                    <HiOutlineSparkles className="text-sm" /> AI Precision Engine
+                    <HiOutlineSparkles className="text-sm" /> {t.dashboard.aiPrecisionEngine || 'AI Precision Engine'}
                   </span>
                 </div>
 
@@ -702,41 +736,41 @@ export default function Dashboard() {
                   {[
                     {
                       zone: 'Zone B',
-                      title: '🚰 Irrigate Zone B',
-                      desc: 'Soil moisture has fallen below optimal levels (30% vs 50% target). Prolonged stress may impact yields.',
+                      title: t.dashboard.recommendationsList?.irrigate?.title || '🚰 Irrigate Zone B',
+                      desc: t.dashboard.recommendationsList?.irrigate?.desc || 'Soil moisture has fallen below optimal levels (30% vs 50% target). Prolonged stress may impact yields.',
                       priority: 'High',
                       priorityColor: 'border-red-500/30 bg-red-500/5 text-red-400',
-                      action: 'Start Drip Irrigation',
+                      action: t.dashboard.recommendationsList?.irrigate?.action || 'Start Drip Irrigation',
                       actionKey: 'drip_irrigation_b',
                       icon: <FiDroplet className="text-lg" />
                     },
                     {
                       zone: 'Zone D',
-                      title: '🌱 Apply Nitrogen Fertilizer',
-                      desc: 'Zone D shows signs of nitrogen nutrient deficiency. Pre-emptive micro-dose sprayer intervention suggested.',
+                      title: t.dashboard.recommendationsList?.fertilize?.title || '🌱 Apply Nitrogen Fertilizer',
+                      desc: t.dashboard.recommendationsList?.fertilize?.desc || 'Zone D shows signs of nitrogen nutrient deficiency. Pre-emptive micro-dose sprayer intervention suggested.',
                       priority: 'Medium',
                       priorityColor: 'border-yellow-500/30 bg-yellow-500/5 text-yellow-400',
-                      action: 'Schedule Fertilization',
+                      action: t.dashboard.recommendationsList?.fertilize?.action || 'Schedule Fertilization',
                       actionKey: 'fertilize_d',
                       icon: <FiTarget className="text-lg" />
                     },
                     {
                       zone: 'Zone E',
-                      title: '🔍 Disease Scan Recommended',
-                      desc: 'Zone E shows unusual leaf patterns indicative of Early Blight. High confidence pathology scan requested.',
+                      title: t.dashboard.recommendationsList?.disease?.title || '🔍 Disease Scan Recommended',
+                      desc: t.dashboard.recommendationsList?.disease?.desc || 'Zone E shows unusual leaf patterns indicative of Early Blight. High confidence pathology scan requested.',
                       priority: 'Medium',
                       priorityColor: 'border-yellow-500/30 bg-yellow-500/5 text-yellow-400',
-                      action: 'Trigger Targeted Scan',
+                      action: t.dashboard.recommendationsList?.disease?.action || 'Trigger Targeted Scan',
                       actionKey: 'disease_scan_e',
                       icon: <FiRefreshCw className="text-lg" />
                     },
                     {
                       zone: 'Zone A, C, F',
-                      title: '✅ No Action Needed',
-                      desc: 'Remaining zones are operating in fully optimal crop growth environments. Sensors show healthy turgor.',
+                      title: t.dashboard.recommendationsList?.stable?.title || '✅ No Action Needed',
+                      desc: t.dashboard.recommendationsList?.stable?.desc || 'Remaining zones are operating in fully optimal crop growth environments. Sensors show healthy turgor.',
                       priority: 'Stable',
                       priorityColor: 'border-green-500/30 bg-green-500/5 text-green-400',
-                      action: 'Show System Status',
+                      action: t.dashboard.recommendationsList?.stable?.action || 'Show System Status',
                       actionKey: 'system_status',
                       icon: <FiCheckCircle className="text-lg" />
                     }
@@ -749,9 +783,9 @@ export default function Dashboard() {
                       <div>
                         <div className="flex items-center justify-between gap-3 mb-2.5">
                           <span className={`px-2.5 py-0.5 rounded-full border text-[9px] font-bold uppercase tracking-wider ${rec.priorityColor}`}>
-                            {rec.priority} Priority
+                            {rec.priority === 'High' ? t.dashboard.priorityHigh : rec.priority === 'Medium' ? t.dashboard.priorityMedium : t.dashboard.priorityStable} {t.dashboard.prioritySuffix}
                           </span>
-                          <span className="text-[10px] font-mono text-[#9CA3AF]">{rec.zone}</span>
+                          <span className="text-[10px] font-mono text-[#9CA3AF]">{getTranslatedZoneName(rec.zone)}</span>
                         </div>
                         <h4 className="text-sm font-bold text-[#F9FAFB] flex items-center gap-1.5">{rec.title}</h4>
                         <p className="text-xs text-[#9CA3AF] mt-2 leading-relaxed">{rec.desc}</p>
@@ -791,16 +825,16 @@ export default function Dashboard() {
             <section>
               <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl">
                 <div className="mb-5">
-                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">Environmental Impact</span>
-                  <h2 className="text-xl font-bold text-[#F9FAFB]">Resource Savings & Yield Benefits</h2>
+                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.environmentalImpact}</span>
+                  <h2 className="text-xl font-bold text-[#F9FAFB]">{t.dashboard.resourceSavingsTitle}</h2>
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {[
-                    { label: 'Water Saved', value: '40', suffix: '%', desc: 'Precision Drip vs Overhead Sprinkling', color: 'from-[#06B6D4] to-cyan-500', icon: <FiDroplet className="text-cyan-400" /> },
-                    { label: 'Fertilizer Saved', value: '30', suffix: '%', desc: 'NPK Nozzle Spot Dosing vs Broad Spraying', color: 'from-[#22C55E] to-emerald-500', icon: <FiTarget className="text-green-400" /> },
-                    { label: 'Labor Reduced', value: '60', suffix: '%', desc: 'Autonomous Scouting vs Manual Patrols', color: 'from-purple-500 to-indigo-500', icon: <FiZap className="text-purple-400" /> },
-                    { label: 'Est. Yield Increase', value: '25', suffix: '%', desc: 'Early Disease Prevention & Optimal NPK', color: 'from-amber-500 to-orange-500', icon: <FiTrendingUp className="text-amber-400" /> }
+                    { label: t.dashboard.waterSaved, value: '40', suffix: '%', desc: t.dashboard.waterSavedDesc, color: 'from-[#06B6D4] to-cyan-500', icon: <FiDroplet className="text-cyan-400" /> },
+                    { label: t.dashboard.fertilizerSaved, value: '30', suffix: '%', desc: t.dashboard.fertilizerSavedDesc, color: 'from-[#22C55E] to-emerald-500', icon: <FiTarget className="text-green-400" /> },
+                    { label: t.dashboard.laborReduced, value: '60', suffix: '%', desc: t.dashboard.laborReducedDesc, color: 'from-purple-500 to-indigo-500', icon: <FiZap className="text-purple-400" /> },
+                    { label: t.dashboard.yieldIncrease, value: '25', suffix: '%', desc: t.dashboard.yieldIncreaseDesc, color: 'from-amber-500 to-orange-500', icon: <FiTrendingUp className="text-amber-400" /> }
                   ].map((saving, index) => (
                     <div
                       key={index}
@@ -829,7 +863,7 @@ export default function Dashboard() {
             
             {/* VIRTUAL PLANT DIGITAL TWIN (USER ADDED FEATURE) */}
             <section>
-              <Plant3D healthState={activeZone.healthState} />
+              <Plant3D healthState={activeZone.healthState} t={t} />
             </section>
 
             {/* SECTION 4 — ROVER STATUS */}
@@ -837,8 +871,8 @@ export default function Dashboard() {
               <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl relative overflow-hidden">
                 <div className="flex justify-between items-start mb-4">
                   <div>
-                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">Rover Telemetry</span>
-                    <h2 className="text-lg font-bold text-[#F9FAFB]">Rover Status</h2>
+                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.roverTelemetry}</span>
+                    <h2 className="text-lg font-bold text-[#F9FAFB]">{t.dashboard.roverStatusTitle}</h2>
                   </div>
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 relative flex items-center justify-center">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping absolute" />
@@ -901,35 +935,35 @@ export default function Dashboard() {
                 {/* Telemetry data list */}
                 <div className="grid grid-cols-2 gap-3.5 text-xs">
                   <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/5">
-                    <span className="text-[#9CA3AF] block font-mono text-[9px] uppercase tracking-wider">Current Task</span>
-                    <span className="font-bold text-[#F9FAFB] block mt-0.5">Scanning Soil</span>
+                    <span className="text-[#9CA3AF] block font-mono text-[9px] uppercase tracking-wider">{t.dashboard.currentTask}</span>
+                    <span className="font-bold text-[#F9FAFB] block mt-0.5">{t.dashboard.scanningSoil}</span>
                   </div>
                   <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/5">
-                    <span className="text-[#9CA3AF] block font-mono text-[9px] uppercase tracking-wider">Location</span>
-                    <span className="font-bold text-[#F9FAFB] block mt-0.5">Zone C (Center)</span>
+                    <span className="text-[#9CA3AF] block font-mono text-[9px] uppercase tracking-wider">{t.dashboard.location}</span>
+                    <span className="font-bold text-[#F9FAFB] block mt-0.5">{t.dashboard.zones?.C?.name || 'Zone C'} ({t.dashboard.zones?.C?.desc || 'Center'})</span>
                   </div>
                   <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/5 flex items-center justify-between">
                     <div>
-                      <span className="text-[#9CA3AF] block font-mono text-[9px] uppercase tracking-wider">Battery</span>
+                      <span className="text-[#9CA3AF] block font-mono text-[9px] uppercase tracking-wider">{t.dashboard.battery}</span>
                       <span className="font-bold text-[#F9FAFB] block mt-0.5">87%</span>
                     </div>
                     <FiBattery className="text-green-400 text-base" />
                   </div>
                   <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/5 flex items-center justify-between">
                     <div>
-                      <span className="text-[#9CA3AF] block font-mono text-[9px] uppercase tracking-wider">GPS Status</span>
-                      <span className="font-bold text-[#F9FAFB] block mt-0.5">Connected</span>
+                      <span className="text-[#9CA3AF] block font-mono text-[9px] uppercase tracking-wider">{t.dashboard.gpsStatus}</span>
+                      <span className="font-bold text-[#F9FAFB] block mt-0.5">{t.dashboard.connected || t.common.online}</span>
                     </div>
                     <FiWifi className="text-cyan-400 text-base" />
                   </div>
                   <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/5">
-                    <span className="text-[#9CA3AF] block font-mono text-[9px] uppercase tracking-wider">Coverage Today</span>
-                    <span className="font-bold text-[#F9FAFB] block mt-0.5">18 Acres</span>
+                    <span className="text-[#9CA3AF] block font-mono text-[9px] uppercase tracking-wider">{t.dashboard.coverageToday}</span>
+                    <span className="font-bold text-[#F9FAFB] block mt-0.5">{t.dashboard.acres18}</span>
                   </div>
                   <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/5 flex items-center justify-between">
                     <div>
-                      <span className="text-[#9CA3AF] block font-mono text-[9px] uppercase tracking-wider">Remaining</span>
-                      <span className="font-bold text-[#F9FAFB] block mt-0.5">2 Hours</span>
+                      <span className="text-[#9CA3AF] block font-mono text-[9px] uppercase tracking-wider">{t.dashboard.remaining}</span>
+                      <span className="font-bold text-[#F9FAFB] block mt-0.5">{t.dashboard.hours2}</span>
                     </div>
                     <FiClock className="text-slate-400 text-sm" />
                   </div>
@@ -941,16 +975,16 @@ export default function Dashboard() {
             <section>
               <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl">
                 <div className="mb-4">
-                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">Composite Averages</span>
+                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.compositeAverages}</span>
                   <h2 className="text-lg font-bold text-[#F9FAFB]">{t.dashboard.soilSummary}</h2>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3.5">
                   {[
-                    { label: 'Soil Moisture', value: '68%', status: 'Good', icon: <FiDroplet className="text-cyan-400" />, statusStyle: 'text-green-400' },
-                    { label: 'pH Level', value: '6.8', status: 'Optimal', icon: <FiSliders className="text-green-400" />, statusStyle: 'text-green-400' },
-                    { label: 'Nitrogen', value: 'Low', status: 'Attention', icon: <FiTarget className="text-amber-400" />, statusStyle: 'text-amber-400 animate-pulse' },
-                    { label: 'Temperature', value: '29°C', status: 'Normal', icon: <FiSun className="text-orange-400" />, statusStyle: 'text-[#9CA3AF]' }
+                    { label: t.dashboard.soilMoisture, value: '68%', status: t.dashboard.good, icon: <FiDroplet className="text-cyan-400" />, statusStyle: 'text-green-400' },
+                    { label: t.dashboard.phLevel, value: '6.8', status: t.dashboard.optimal, icon: <FiSliders className="text-green-400" />, statusStyle: 'text-green-400' },
+                    { label: t.dashboard.nitrogenContent || 'Nitrogen', value: t.dashboard.deficient, status: t.dashboard.attention, icon: <FiTarget className="text-amber-400" />, statusStyle: 'text-amber-400 animate-pulse' },
+                    { label: t.technology.metrics.temperature, value: '29°C', status: t.dashboard.normal, icon: <FiSun className="text-orange-400" />, statusStyle: 'text-[#9CA3AF]' }
                   ].map((metric, index) => (
                     <div
                       key={index}
@@ -975,30 +1009,30 @@ export default function Dashboard() {
               <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl">
                 <div className="mb-4 flex items-center justify-between">
                   <div>
-                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">Plant Pathology Log</span>
-                    <h2 className="text-lg font-bold text-[#F9FAFB]">Disease Alerts</h2>
+                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.plantPathologyLog}</span>
+                    <h2 className="text-lg font-bold text-[#F9FAFB]">{t.dashboard.diseaseAlerts}</h2>
                   </div>
                   <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
                 </div>
 
                 <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/5 hover:bg-red-500/[0.07] transition-all duration-300">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#F9FAFB]">Tomato Plant</span>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-red-500/10 text-red-400 border border-red-500/20">Zone E</span>
+                    <span className="text-xs font-bold text-[#F9FAFB]">{t.dashboard.tomatoPlant}</span>
+                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-red-500/10 text-red-400 border border-red-500/20">{t.dashboard.zones?.E?.name || 'Zone E'}</span>
                   </div>
 
                   <div className="mt-3.5 space-y-2 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-[#9CA3AF]">Disease Detected:</span>
-                      <span className="font-semibold text-red-400">Early Blight</span>
+                      <span className="text-[#9CA3AF]">{t.dashboard.diseaseDetected}:</span>
+                      <span className="font-semibold text-red-400">{t.dashboard.earlyBlight}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#9CA3AF]">Confidence level:</span>
+                      <span className="text-[#9CA3AF]">{t.dashboard.confidenceLevel}:</span>
                       <span className="font-mono font-bold text-[#F9FAFB]">96%</span>
                     </div>
                     <div className="flex justify-between pt-1 border-t border-white/5">
-                      <span className="text-[#9CA3AF]">Treatment:</span>
-                      <span className="font-semibold text-green-400">Copper Fungicide</span>
+                      <span className="text-[#9CA3AF]">{t.dashboard.treatment}:</span>
+                      <span className="font-semibold text-green-400">{t.dashboard.copperFungicide}</span>
                     </div>
                   </div>
 
@@ -1006,7 +1040,7 @@ export default function Dashboard() {
                     to="/disease-detection"
                     className="w-full mt-4 py-2.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-white font-semibold text-xs transition-all duration-300 block text-center border border-red-500/30"
                   >
-                    View Full Analysis
+                    {t.dashboard.viewFullAnalysis}
                   </Link>
                 </div>
               </div>
@@ -1016,15 +1050,15 @@ export default function Dashboard() {
             <section>
               <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl">
                 <div className="mb-4">
-                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">Weekly Summary</span>
-                  <h2 className="text-lg font-bold text-[#F9FAFB]">Weekly Farm Report</h2>
+                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.weeklySummary}</span>
+                  <h2 className="text-lg font-bold text-[#F9FAFB]">{t.dashboard.weeklyFarmReport}</h2>
                 </div>
 
                 {/* Progress bars instead of charts */}
                 <div className="space-y-4">
                   <div>
                     <div className="flex justify-between text-xs mb-1.5">
-                      <span className="text-[#9CA3AF] font-medium">Healthy Zones (4/6)</span>
+                      <span className="text-[#9CA3AF] font-medium">{t.dashboard.healthyZonesProgress}</span>
                       <span className="text-[#22C55E] font-bold">67%</span>
                     </div>
                     <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
@@ -1039,7 +1073,7 @@ export default function Dashboard() {
 
                   <div>
                     <div className="flex justify-between text-xs mb-1.5">
-                      <span className="text-[#9CA3AF] font-medium">Attention Zones (1/6)</span>
+                      <span className="text-[#9CA3AF] font-medium">{t.dashboard.attentionZonesProgress}</span>
                       <span className="text-amber-400 font-bold">17%</span>
                     </div>
                     <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
@@ -1054,7 +1088,7 @@ export default function Dashboard() {
 
                   <div>
                     <div className="flex justify-between text-xs mb-1.5">
-                      <span className="text-[#9CA3AF] font-medium">Critical Zones (1/6)</span>
+                      <span className="text-[#9CA3AF] font-medium">{t.dashboard.criticalZonesProgress}</span>
                       <span className="text-red-400 font-bold">17%</span>
                     </div>
                     <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
@@ -1074,34 +1108,34 @@ export default function Dashboard() {
             <section>
               <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl">
                 <div className="mb-4">
-                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">Rover Commands</span>
-                  <h2 className="text-lg font-bold text-[#F9FAFB]">Quick Actions</h2>
+                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.roverCommands}</span>
+                  <h2 className="text-lg font-bold text-[#F9FAFB]">{t.dashboard.quickActions}</h2>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <button
-                    onClick={() => triggerAction('Start Soil Scan')}
+                    onClick={() => triggerAction(t.dashboard.cmdStartSoilScan)}
                     className="p-3 rounded-xl border border-white/10 bg-white/5 text-[#F9FAFB] font-semibold text-xs flex flex-col items-center gap-2 transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:scale-[1.02]"
                   >
                     <FiPlay className="text-green-400 text-lg" />
-                    <span>Start Soil Scan</span>
+                    <span>{t.dashboard.cmdStartSoilScan}</span>
                   </button>
                   <button
-                    onClick={() => triggerAction('Run Disease Detection')}
+                    onClick={() => triggerAction(t.dashboard.cmdRunDiseaseAI)}
                     className="p-3 rounded-xl border border-white/10 bg-white/5 text-[#F9FAFB] font-semibold text-xs flex flex-col items-center gap-2 transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:scale-[1.02]"
                   >
                     <FiRefreshCw className="text-cyan-400 text-lg" />
-                    <span>Run Disease AI</span>
+                    <span>{t.dashboard.cmdRunDiseaseAI}</span>
                   </button>
                   <button
-                    onClick={() => triggerAction('View Farm Map')}
+                    onClick={() => triggerAction(t.dashboard.cmdViewFarmMap)}
                     className="p-3 rounded-xl border border-white/10 bg-white/5 text-[#F9FAFB] font-semibold text-xs flex flex-col items-center gap-2 transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:scale-[1.02]"
                   >
                     <FiMap className="text-purple-400 text-lg" />
-                    <span>View Farm Map</span>
+                    <span>{t.dashboard.cmdViewFarmMap}</span>
                   </button>
                   <button
-                    onClick={() => triggerAction('Download Report')}
+                    onClick={() => triggerAction(t.dashboard.cmdDownloadReport)}
                     className="p-3 rounded-xl border border-white/10 bg-white/5 text-[#F9FAFB] font-semibold text-xs flex flex-col items-center gap-2 transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:scale-[1.02]"
                   >
                     <FiDownload className="text-amber-400 text-lg" />
@@ -1142,7 +1176,7 @@ export default function Dashboard() {
                 {/* Header inside drawer */}
                 <div className="flex justify-between items-center pb-4 border-b border-white/5 mb-6">
                   <div>
-                    <span className="text-[10px] text-[#9CA3AF] uppercase font-mono tracking-wider">Sensor Node Inspection</span>
+                    <span className="text-[10px] text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.sensorNodeInspection}</span>
                     <h3 className="text-xl font-bold text-[#F9FAFB]">{activeZone.name} ({activeZone.desc})</h3>
                   </div>
                   <button
@@ -1155,7 +1189,7 @@ export default function Dashboard() {
 
                 {/* Sub-header status badge */}
                 <div className="flex items-center justify-between bg-white/[0.02] border border-white/[0.05] p-3 rounded-xl mb-6">
-                  <span className="text-xs text-[#9CA3AF]">Overall Status:</span>
+                  <span className="text-xs text-[#9CA3AF]">{t.dashboard.overallStatus}</span>
                   <span className={`px-3 py-1 rounded-full text-xs font-bold ${activeZone.badgeColor}`}>
                     {activeZone.status}
                   </span>
@@ -1163,18 +1197,18 @@ export default function Dashboard() {
 
                 {/* 3D Plant Model Inside Drawer */}
                 <div className="mb-6">
-                  <Plant3D healthState={activeZone.healthState} />
+                  <Plant3D healthState={activeZone.healthState} t={t} />
                 </div>
 
                 {/* Soil Parameters List */}
                 <div className="space-y-4 mb-8">
-                  <h4 className="text-xs font-mono font-bold text-[#9CA3AF] uppercase tracking-wider">Soil Chemistry & Pathology</h4>
+                  <h4 className="text-xs font-mono font-bold text-[#9CA3AF] uppercase tracking-wider">{t.dashboard.soilChemistryPathology || 'Soil Chemistry & Pathology'}</h4>
                   
                   {[
-                    { label: 'Soil Moisture', value: activeZone.moisture, status: activeZone.healthState === 'dry' ? 'Deficient' : 'Optimal', statusColor: activeZone.healthState === 'dry' ? 'text-cyan-400' : 'text-green-400' },
-                    { label: 'pH Level', value: activeZone.pH, status: 'Neutral / Good', statusColor: 'text-green-400' },
-                    { label: 'Nitrogen (N) Content', value: activeZone.nitrogen, status: activeZone.healthState === 'nutrient-deficient' ? 'Deficient' : 'Optimal', statusColor: activeZone.healthState === 'nutrient-deficient' ? 'text-amber-400' : 'text-green-400' },
-                    { label: 'Fungal Pathogen Risk', value: activeZone.diseaseRisk, status: activeZone.healthState === 'diseased' ? 'Danger / Spots' : 'Negligible', statusColor: activeZone.healthState === 'diseased' ? 'text-red-400' : 'text-green-400' }
+                    { label: t.dashboard.soilMoisture, value: activeZone.moisture, status: activeZone.healthState === 'dry' ? t.dashboard.deficient : t.dashboard.optimal, statusColor: activeZone.healthState === 'dry' ? 'text-cyan-400' : 'text-green-400' },
+                    { label: t.dashboard.phLevel, value: activeZone.pH, status: t.dashboard.neutralGood, statusColor: 'text-green-400' },
+                    { label: t.dashboard.nitrogenContent, value: getTranslatedNitrogen(activeZone.nitrogen), status: activeZone.healthState === 'nutrient-deficient' ? t.dashboard.deficient : t.dashboard.optimal, statusColor: activeZone.healthState === 'nutrient-deficient' ? 'text-amber-400' : 'text-green-400' },
+                    { label: t.dashboard.fungalRisk, value: getTranslatedDiseaseRisk(activeZone.diseaseRisk), status: activeZone.healthState === 'diseased' ? t.dashboard.dangerSpots : t.dashboard.negligible, statusColor: activeZone.healthState === 'diseased' ? 'text-red-400' : 'text-green-400' }
                   ].map((param, index) => (
                     <div
                       key={index}
@@ -1191,7 +1225,7 @@ export default function Dashboard() {
 
                 {/* Recommended action note */}
                 <div className="p-4 rounded-xl border border-yellow-500/20 bg-yellow-500/5 mb-8">
-                  <span className="text-xs font-bold text-yellow-400 block mb-1">Recommended Intervention</span>
+                  <span className="text-xs font-bold text-yellow-400 block mb-1">{t.dashboard.recommendedIntervention}</span>
                   <p className="text-xs text-[#9CA3AF] leading-relaxed">{activeZone.recommendedAction}</p>
                 </div>
               </div>
@@ -1205,7 +1239,7 @@ export default function Dashboard() {
                   }}
                   className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#22C55E] to-[#16A34A] text-white text-sm font-semibold hover:shadow-[0_0_25px_rgba(34,197,94,0.25)] hover:scale-[1.01] transition-all duration-300"
                 >
-                  Apply Recommended Action
+                  {t.dashboard.applyAction}
                 </button>
               </div>
             </motion.div>

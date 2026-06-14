@@ -144,16 +144,16 @@ function MovingGradients() {
    SECTION 1 — AI ROVER CORE (Orbital Interface)
    ═══════════════════════════════════════════════════════ */
 
-function RoverCoreSection() {
+function RoverCoreSection({ t }) {
   const [activeModule, setActiveModule] = useState(null);
 
   const modules = [
-    { id: 0, title: 'Soil Sensor', icon: <HiOutlineBeaker className="text-xl" />, color: '#22C55E', desc: 'Multi-spectral soil composition analysis with real-time pH, moisture, and nutrient profiling at 0.01mm resolution.' },
-    { id: 1, title: 'NPK Analyzer', icon: <FiActivity className="text-xl" />, color: '#06B6D4', desc: 'Precision nitrogen, phosphorus, and potassium quantification using advanced electrochemical sensor arrays.' },
-    { id: 2, title: 'Disease Detection AI', icon: <HiOutlineBugAnt className="text-xl" />, color: '#8B5CF6', desc: 'Computer vision model trained on 500K+ images detecting 40+ plant diseases with 97% accuracy in <200ms.' },
-    { id: 3, title: 'GPS Navigation', icon: <FiNavigation className="text-xl" />, color: '#F59E0B', desc: 'RTK-GPS with centimeter-level precision enabling autonomous path planning across complex field geometries.' },
-    { id: 4, title: 'Smart Irrigation', icon: <FiDroplet className="text-xl" />, color: '#3B82F6', desc: 'AI-driven variable-rate irrigation scheduling based on soil moisture, weather forecasts, and crop water demand curves.' },
-    { id: 5, title: 'Precision Sprayer', icon: <FiTarget className="text-xl" />, color: '#EC4899', desc: 'Targeted micro-dose application system with nozzle-level control reducing chemical usage by 40% while maintaining efficacy.' },
+    { id: 0, title: t.technology.modules.soilSensor, icon: <HiOutlineBeaker className="text-xl" />, color: '#22C55E', desc: t.technology.modules.soilSensorDesc },
+    { id: 1, title: t.technology.modules.npkAnalyzer, icon: <FiActivity className="text-xl" />, color: '#06B6D4', desc: t.technology.modules.npkAnalyzerDesc },
+    { id: 2, title: t.technology.modules.diseaseDetectionAI, icon: <HiOutlineBugAnt className="text-xl" />, color: '#8B5CF6', desc: t.technology.modules.diseaseDetectionAIDesc },
+    { id: 3, title: t.technology.modules.gpsNavigation, icon: <FiNavigation className="text-xl" />, color: '#F59E0B', desc: t.technology.modules.gpsNavigationDesc },
+    { id: 4, title: t.technology.modules.smartIrrigation, icon: <FiDroplet className="text-xl" />, color: '#3B82F6', desc: t.technology.modules.smartIrrigationDesc },
+    { id: 5, title: t.technology.modules.precisionSprayer, icon: <FiTarget className="text-xl" />, color: '#EC4899', desc: t.technology.modules.precisionSprayerDesc },
   ];
 
   return (
@@ -196,15 +196,15 @@ function RoverCoreSection() {
             >
               <HiOutlineCpuChip className="text-white text-xl" />
             </motion.div>
-            <div className="text-[#F9FAFB] text-xs sm:text-sm font-bold tracking-widest uppercase">AI Rover</div>
-            <div className="text-[#F9FAFB] text-[10px] sm:text-xs font-bold tracking-widest uppercase opacity-60">Core</div>
+            <div className="text-[#F9FAFB] text-xs sm:text-sm font-bold tracking-widest uppercase">{t.technology.aiRover}</div>
+            <div className="text-[#F9FAFB] text-[10px] sm:text-xs font-bold tracking-widest uppercase opacity-60">{t.technology.core}</div>
             <div className="flex items-center justify-center gap-1 mt-1.5">
               <motion.div
                 className="w-1.5 h-1.5 rounded-full bg-[#22C55E]"
                 animate={{ opacity: [1, 0.3, 1] }}
                 transition={{ duration: 1.2, repeat: Infinity }}
               />
-              <span className="text-[#22C55E] text-[9px] sm:text-[10px] font-semibold tracking-wider">ACTIVE</span>
+              <span className="text-[#22C55E] text-[9px] sm:text-[10px] font-semibold tracking-wider">{t.technology.active}</span>
             </div>
           </div>
         </motion.div>
@@ -288,7 +288,7 @@ function RoverCoreSection() {
                   </div>
                   <div>
                     <h4 className="text-[#F9FAFB] font-semibold text-sm">{modules[activeModule].title}</h4>
-                    <span className="text-[10px] font-mono uppercase tracking-wider" style={{ color: modules[activeModule].color }}>Module Active</span>
+                    <span className="text-[10px] font-mono uppercase tracking-wider" style={{ color: modules[activeModule].color }}>{t.technology.moduleActive}</span>
                   </div>
                 </div>
                 <p className="text-[#9CA3AF] text-xs leading-relaxed">{modules[activeModule].desc}</p>
@@ -305,7 +305,7 @@ function RoverCoreSection() {
             transition={{ duration: 3, repeat: Infinity }}
           >
             <HiOutlineSparkles />
-            System Core
+            {t.technology.systemCore}
           </motion.span>
         </div>
       </div>
@@ -317,19 +317,19 @@ function RoverCoreSection() {
    SECTION 2 — DIGITAL TWIN
    ═══════════════════════════════════════════════════════ */
 
-function DigitalTwinSection() {
+function DigitalTwinSection({ t }) {
   const [selectedComponent, setSelectedComponent] = useState(null);
 
   const components = [
-    { id: 'camera', label: 'Camera Module', icon: <HiOutlineCamera className="text-lg" />, color: '#22C55E', x: '15%', y: '18%', specs: ['12MP IMX477', '4K @ 30fps', '120° FOV', 'IR Night Vision'], connects: ['rpi'] },
-    { id: 'gps', label: 'GPS Module', icon: <FiMapPin className="text-lg" />, color: '#F59E0B', x: '70%', y: '15%', specs: ['RTK-GPS', '±2cm Accuracy', '10Hz Update', 'Multi-GNSS'], connects: ['esp32'] },
-    { id: 'moisture', label: 'Moisture Sensor', icon: <FiDroplet className="text-lg" />, color: '#3B82F6', x: '10%', y: '55%', specs: ['Capacitive', '0-100% Range', '±2% Accuracy', 'Corrosion-Resistant'], connects: ['esp32'] },
-    { id: 'ph', label: 'pH Sensor', icon: <HiOutlineBeaker className="text-lg" />, color: '#8B5CF6', x: '82%', y: '48%', specs: ['0-14 pH Range', '±0.01 Resolution', 'Auto Calibration', 'Temp Compensated'], connects: ['esp32'] },
-    { id: 'npk', label: 'NPK Sensor', icon: <FiActivity className="text-lg" />, color: '#EC4899', x: '25%', y: '80%', specs: ['RS485 Protocol', '3-in-1 Sensor', '±2% Accuracy', 'Auto Ranging'], connects: ['esp32'] },
-    { id: 'esp32', label: 'ESP32 MCU', icon: <FiCpu className="text-lg" />, color: '#06B6D4', x: '50%', y: '40%', specs: ['Dual-Core 240MHz', 'WiFi + BLE', '520KB SRAM', 'Edge Processing'], connects: ['rpi'] },
-    { id: 'rpi', label: 'Raspberry Pi', icon: <FiServer className="text-lg" />, color: '#22C55E', x: '50%', y: '65%', specs: ['RPi 4B 8GB', 'Quad A72 @1.8GHz', 'AI Inference', 'ROS2 Core'], connects: ['battery'] },
-    { id: 'battery', label: 'Battery Pack', icon: <FiBattery className="text-lg" />, color: '#F59E0B', x: '75%', y: '80%', specs: ['12V 20Ah LiFePO4', 'BMS Protected', '8hr Runtime', 'Solar Compatible'], connects: [] },
-    { id: 'sprayer', label: 'Precision Sprayer', icon: <FiTarget className="text-lg" />, color: '#EF4444', x: '85%', y: '25%', specs: ['PWM Nozzles', '50µm Droplet', 'Variable Rate', 'Anti-Drift'], connects: ['esp32'] },
+    { id: 'camera', label: t.technology.components.cameraModule, icon: <HiOutlineCamera className="text-lg" />, color: '#22C55E', x: '15%', y: '18%', specs: ['12MP IMX477', '4K @ 30fps', '120° FOV', 'IR Night Vision'], connects: ['rpi'] },
+    { id: 'gps', label: t.technology.components.gpsModule, icon: <FiMapPin className="text-lg" />, color: '#F59E0B', x: '70%', y: '15%', specs: ['RTK-GPS', '±2cm Accuracy', '10Hz Update', 'Multi-GNSS'], connects: ['esp32'] },
+    { id: 'moisture', label: t.technology.components.moistureSensor, icon: <FiDroplet className="text-lg" />, color: '#3B82F6', x: '10%', y: '55%', specs: ['Capacitive', '0-100% Range', '±2% Accuracy', 'Corrosion-Resistant'], connects: ['esp32'] },
+    { id: 'ph', label: t.technology.components.phSensor, icon: <HiOutlineBeaker className="text-lg" />, color: '#8B5CF6', x: '82%', y: '48%', specs: ['0-14 pH Range', '±0.01 Resolution', 'Auto Calibration', 'Temp Compensated'], connects: ['esp32'] },
+    { id: 'npk', label: t.technology.components.npkSensor, icon: <FiActivity className="text-lg" />, color: '#EC4899', x: '25%', y: '80%', specs: ['RS485 Protocol', '3-in-1 Sensor', '±2% Accuracy', 'Auto Ranging'], connects: ['esp32'] },
+    { id: 'esp32', label: t.technology.components.esp32Mcu, icon: <FiCpu className="text-lg" />, color: '#06B6D4', x: '50%', y: '40%', specs: ['Dual-Core 240MHz', 'WiFi + BLE', '520KB SRAM', 'Edge Processing'], connects: ['rpi'] },
+    { id: 'rpi', label: t.technology.components.raspberryPi, icon: <FiServer className="text-lg" />, color: '#22C55E', x: '50%', y: '65%', specs: ['RPi 4B 8GB', 'Quad A72 @1.8GHz', 'AI Inference', 'ROS2 Core'], connects: ['battery'] },
+    { id: 'battery', label: t.technology.components.batteryPack, icon: <FiBattery className="text-lg" />, color: '#F59E0B', x: '75%', y: '80%', specs: ['12V 20Ah LiFePO4', 'BMS Protected', '8hr Runtime', 'Solar Compatible'], connects: [] },
+    { id: 'sprayer', label: t.technology.components.precisionSprayer, icon: <FiTarget className="text-lg" />, color: '#EF4444', x: '85%', y: '25%', specs: ['PWM Nozzles', '50µm Droplet', 'Variable Rate', 'Anti-Drift'], connects: ['esp32'] },
   ];
 
   const connectionPairs = [
@@ -347,13 +347,12 @@ function DigitalTwinSection() {
       <div className="max-w-6xl mx-auto">
         <FadeInUp className="text-center mb-16">
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#06B6D4]/30 bg-[#06B6D4]/10 text-[#06B6D4] text-xs font-semibold tracking-wider uppercase mb-6">
-            Blueprint View
+            {t.technology.blueprint}
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#F9FAFB]">
-            Digital Twin{' '}
-            <span className="bg-gradient-to-r from-[#22C55E] to-[#06B6D4] bg-clip-text text-transparent">Technology</span>
+            {t.technology.digitalTwinTechnology || 'Digital Twin Technology'}
           </h2>
-          <p className="text-[#9CA3AF] mt-4 max-w-xl mx-auto">Explore every component of the rover in real-time. Click any module to inspect its specifications.</p>
+          <p className="text-[#9CA3AF] mt-4 max-w-xl mx-auto">{t.technology.exploreSpecs}</p>
         </FadeInUp>
 
         <FadeInUp delay={0.2}>
@@ -470,7 +469,7 @@ function DigitalTwinSection() {
                         </div>
                         <div>
                           <h4 className="text-[#F9FAFB] font-semibold text-xs">{comp.label}</h4>
-                          <span className="text-[9px] font-mono uppercase tracking-wider" style={{ color: comp.color }}>Online</span>
+                          <span className="text-[9px] font-mono uppercase tracking-wider" style={{ color: comp.color }}>{t.technology.online}</span>
                         </div>
                       </div>
                       <div className="space-y-1.5">
@@ -497,13 +496,13 @@ function DigitalTwinSection() {
    SECTION 3 — DECISION ENGINE
    ═══════════════════════════════════════════════════════ */
 
-function DecisionEngineSection() {
+function DecisionEngineSection({ t }) {
   const stages = [
-    { icon: <HiOutlineSignal className="text-2xl" />, title: 'Sensor Input', desc: 'Multi-modal data acquisition from 8+ sensor arrays', color: '#22C55E' },
-    { icon: <FiCpu className="text-2xl" />, title: 'Edge Processing', desc: 'ESP32 preprocessing and data normalization pipeline', color: '#06B6D4' },
-    { icon: <HiOutlineCpuChip className="text-2xl" />, title: 'AI Analysis', desc: 'Deep learning inference on RPi with TensorFlow Lite', color: '#8B5CF6' },
-    { icon: <FiLayers className="text-2xl" />, title: 'Decision Engine', desc: 'Multi-objective optimization and risk assessment', color: '#F59E0B' },
-    { icon: <FiZap className="text-2xl" />, title: 'Action Execution', desc: 'Precision actuator control with real-time feedback', color: '#EC4899' },
+    { icon: <HiOutlineSignal className="text-2xl" />, title: t.technology.stages.sensorInput, desc: t.technology.stages.sensorInputDesc, color: '#22C55E' },
+    { icon: <FiCpu className="text-2xl" />, title: t.technology.stages.edgeProcessing, desc: t.technology.stages.edgeProcessingDesc, color: '#06B6D4' },
+    { icon: <HiOutlineCpuChip className="text-2xl" />, title: t.technology.stages.aiAnalysis, desc: t.technology.stages.aiAnalysisDesc, color: '#8B5CF6' },
+    { icon: <FiLayers className="text-2xl" />, title: t.technology.stages.decisionEngine, desc: t.technology.stages.decisionEngineDesc, color: '#F59E0B' },
+    { icon: <FiZap className="text-2xl" />, title: t.technology.stages.actionExecution, desc: t.technology.stages.actionExecutionDesc, color: '#EC4899' },
   ];
 
   return (
@@ -511,11 +510,10 @@ function DecisionEngineSection() {
       <div className="max-w-5xl mx-auto">
         <FadeInUp className="text-center mb-20">
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#8B5CF6]/30 bg-[#8B5CF6]/10 text-[#8B5CF6] text-xs font-semibold tracking-wider uppercase mb-6">
-            Neural Pipeline
+            {t.technology.pipeline}
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#F9FAFB]">
-            How The Rover{' '}
-            <span className="bg-gradient-to-r from-[#8B5CF6] to-[#06B6D4] bg-clip-text text-transparent">Thinks</span>
+            {t.technology.howRoverThinks}
           </h2>
         </FadeInUp>
 
@@ -533,7 +531,7 @@ function DecisionEngineSection() {
 
           <div className="space-y-8 relative z-10">
             {stages.map((stage, i) => (
-              <PipelineStage key={stage.title} stage={stage} index={i} />
+              <PipelineStage key={stage.title} stage={stage} index={i} t={t} />
             ))}
           </div>
         </div>
@@ -543,7 +541,7 @@ function DecisionEngineSection() {
 }
 
 /* Pipeline Stage — extracted to its own component so hooks are valid */
-function PipelineStage({ stage, index: i }) {
+function PipelineStage({ stage, index: i, t }) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
 
@@ -586,7 +584,7 @@ function PipelineStage({ stage, index: i }) {
           </div>
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-[10px] font-mono uppercase tracking-wider" style={{ color: stage.color }}>Stage {i + 1}</span>
+              <span className="text-[10px] font-mono uppercase tracking-wider" style={{ color: stage.color }}>{t.technology.stage} {i + 1}</span>
               {isInView && (
                 <motion.span
                   className="text-[9px] px-2 py-0.5 rounded-full font-semibold"
@@ -595,7 +593,7 @@ function PipelineStage({ stage, index: i }) {
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.5 + i * 0.15 }}
                 >
-                  PROCESSING
+                  {t.technology.processing}
                 </motion.span>
               )}
             </div>
@@ -612,16 +610,16 @@ function PipelineStage({ stage, index: i }) {
    SECTION 4 — LIVE SYSTEM ARCHITECTURE
    ═══════════════════════════════════════════════════════ */
 
-function SystemArchitectureSection() {
+function SystemArchitectureSection({ t }) {
   const nodes = [
-    { id: 'sensors', label: 'Field Sensors', icon: <HiOutlineSignal />, color: '#22C55E', x: 10, y: 25 },
-    { id: 'esp32', label: 'ESP32', icon: <FiCpu />, color: '#06B6D4', x: 30, y: 15 },
-    { id: 'rpi', label: 'Raspberry Pi', icon: <FiServer />, color: '#8B5CF6', x: 50, y: 30 },
-    { id: 'ai', label: 'AI Engine', icon: <HiOutlineCpuChip />, color: '#EC4899', x: 70, y: 15 },
-    { id: 'cloud', label: 'Cloud Platform', icon: <FiCloud />, color: '#3B82F6', x: 90, y: 30 },
-    { id: 'dashboard', label: 'Farmer Dashboard', icon: <FiMonitor />, color: '#F59E0B', x: 75, y: 70 },
-    { id: 'motor', label: 'Motor Controller', icon: <FiSettings />, color: '#22C55E', x: 30, y: 75 },
-    { id: 'sprayer', label: 'Sprayer System', icon: <FiTarget />, color: '#EF4444', x: 50, y: 82 },
+    { id: 'sensors', label: t.technology.nodes.fieldSensors, icon: <HiOutlineSignal />, color: '#22C55E', x: 10, y: 25 },
+    { id: 'esp32', label: t.technology.nodes.esp32Node, icon: <FiCpu />, color: '#06B6D4', x: 30, y: 15 },
+    { id: 'rpi', label: t.technology.nodes.rpiNode, icon: <FiServer />, color: '#8B5CF6', x: 50, y: 30 },
+    { id: 'ai', label: t.technology.nodes.aiEngine, icon: <HiOutlineCpuChip />, color: '#EC4899', x: 70, y: 15 },
+    { id: 'cloud', label: t.technology.nodes.cloudPlatform, icon: <FiCloud />, color: '#3B82F6', x: 90, y: 30 },
+    { id: 'dashboard', label: t.technology.nodes.farmerDashboard, icon: <FiMonitor />, color: '#F59E0B', x: 75, y: 70 },
+    { id: 'motor', label: t.technology.nodes.motorController, icon: <FiSettings />, color: '#22C55E', x: 30, y: 75 },
+    { id: 'sprayer', label: t.technology.nodes.sprayerSystem, icon: <FiTarget />, color: '#EF4444', x: 50, y: 82 },
   ];
 
   const edges = [
@@ -634,11 +632,10 @@ function SystemArchitectureSection() {
       <div className="max-w-6xl mx-auto">
         <FadeInUp className="text-center mb-16">
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#22C55E]/30 bg-[#22C55E]/10 text-[#22C55E] text-xs font-semibold tracking-wider uppercase mb-6">
-            Network Topology
+            {t.technology.networkTopology}
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#F9FAFB]">
-            Live System{' '}
-            <span className="bg-gradient-to-r from-[#22C55E] to-[#06B6D4] bg-clip-text text-transparent">Architecture</span>
+            {t.technology.liveSystemArchitecture}
           </h2>
         </FadeInUp>
 
@@ -716,7 +713,7 @@ function SystemArchitectureSection() {
                     animate={{ opacity: [0.6, 1, 0.6] }}
                     transition={{ duration: 2, repeat: Infinity, delay: i * 0.2 }}
                   >
-                    ONLINE
+                    {t.technology.online}
                   </motion.span>
                 </motion.div>
               </motion.div>
@@ -760,14 +757,14 @@ function ProgressRing({ value, color, size = 100, strokeWidth = 5, children }) {
   );
 }
 
-function CapabilitiesMatrixSection() {
+function CapabilitiesMatrixSection({ t }) {
   const capabilities = [
-    { label: 'Soil Analysis', value: 95, color: '#22C55E', icon: <HiOutlineBeaker className="text-lg" /> },
-    { label: 'Disease Detection', value: 92, color: '#8B5CF6', icon: <HiOutlineBugAnt className="text-lg" /> },
-    { label: 'Navigation', value: 89, color: '#F59E0B', icon: <FiNavigation className="text-lg" /> },
-    { label: 'Fertilizer Optimization', value: 93, color: '#06B6D4', icon: <FiTarget className="text-lg" /> },
-    { label: 'Irrigation Planning', value: 91, color: '#3B82F6', icon: <FiDroplet className="text-lg" /> },
-    { label: 'Resource Management', value: 94, color: '#EC4899', icon: <FiBarChart2 className="text-lg" /> },
+    { label: t.technology.capabilities.soilAnalysis, value: 95, color: '#22C55E', icon: <HiOutlineBeaker className="text-lg" /> },
+    { label: t.technology.capabilities.diseaseDetection, value: 92, color: '#8B5CF6', icon: <HiOutlineBugAnt className="text-lg" /> },
+    { label: t.technology.capabilities.navigation, value: 89, color: '#F59E0B', icon: <FiNavigation className="text-lg" /> },
+    { label: t.technology.capabilities.fertilizerOptimization, value: 93, color: '#06B6D4', icon: <FiTarget className="text-lg" /> },
+    { label: t.technology.capabilities.irrigationPlanning, value: 91, color: '#3B82F6', icon: <FiDroplet className="text-lg" /> },
+    { label: t.technology.capabilities.resourceManagement, value: 94, color: '#EC4899', icon: <FiBarChart2 className="text-lg" /> },
   ];
 
   return (
@@ -775,11 +772,10 @@ function CapabilitiesMatrixSection() {
       <div className="max-w-6xl mx-auto">
         <FadeInUp className="text-center mb-16">
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#EC4899]/30 bg-[#EC4899]/10 text-[#EC4899] text-xs font-semibold tracking-wider uppercase mb-6">
-            Command Center
+            {t.technology.commandCenter}
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#F9FAFB]">
-            AI Capabilities{' '}
-            <span className="bg-gradient-to-r from-[#EC4899] to-[#8B5CF6] bg-clip-text text-transparent">Matrix</span>
+            {t.technology.aiCapabilitiesMatrix}
           </h2>
         </FadeInUp>
 
@@ -812,19 +808,19 @@ function CapabilitiesMatrixSection() {
    SECTION 6 — TECH STACK UNIVERSE
    ═══════════════════════════════════════════════════════ */
 
-function TechStackUniverseSection() {
+function TechStackUniverseSection({ t }) {
   const [hoveredTech, setHoveredTech] = useState(null);
 
   const techs = [
-    { id: 0, label: 'Python', icon: <SiPython className="text-xl" />, color: '#3B82F6', desc: 'Core programming language for AI/ML pipelines, data processing, and system integration.' },
-    { id: 1, label: 'TensorFlow', icon: <SiTensorflow className="text-xl" />, color: '#F59E0B', desc: 'Deep learning framework for disease detection, soil analysis, and predictive models.' },
-    { id: 2, label: 'OpenCV', icon: <SiOpencv className="text-xl" />, color: '#22C55E', desc: 'Computer vision library for real-time image processing and plant health analysis.' },
-    { id: 3, label: 'ROS', icon: <FiBox className="text-xl" />, color: '#8B5CF6', desc: 'Robot Operating System for autonomous navigation, sensor fusion, and motor control.' },
-    { id: 4, label: 'ESP32', icon: <FiCpu className="text-xl" />, color: '#06B6D4', desc: 'Microcontroller for edge computing, sensor data acquisition, and wireless communication.' },
-    { id: 5, label: 'Raspberry Pi', icon: <SiRaspberrypi className="text-xl" />, color: '#EC4899', desc: 'Single-board computer running AI inference, ROS2, and high-level decision making.' },
-    { id: 6, label: 'Firebase', icon: <SiFirebase className="text-xl" />, color: '#F59E0B', desc: 'Cloud backend for real-time database, authentication, and analytics dashboard.' },
-    { id: 7, label: 'LoRa', icon: <FiRadio className="text-xl" />, color: '#22C55E', desc: 'Long-range wireless protocol for farm-wide sensor networks with 10km+ range.' },
-    { id: 8, label: 'GPS', icon: <FiNavigation className="text-xl" />, color: '#3B82F6', desc: 'RTK-GPS module providing centimeter-level positioning for autonomous navigation.' },
+    { id: 0, label: t.technology.techs.python, icon: <SiPython className="text-xl" />, color: '#3B82F6', desc: t.technology.techs.pythonDesc },
+    { id: 1, label: t.technology.techs.tensorflow, icon: <SiTensorflow className="text-xl" />, color: '#F59E0B', desc: t.technology.techs.tensorflowDesc },
+    { id: 2, label: t.technology.techs.opencv, icon: <SiOpencv className="text-xl" />, color: '#22C55E', desc: t.technology.techs.opencvDesc },
+    { id: 3, label: t.technology.techs.ros, icon: <FiBox className="text-xl" />, color: '#8B5CF6', desc: t.technology.techs.rosDesc },
+    { id: 4, label: t.technology.techs.esp32, icon: <FiCpu className="text-xl" />, color: '#06B6D4', desc: t.technology.techs.esp32Desc },
+    { id: 5, label: t.technology.techs.raspberrypi, icon: <SiRaspberrypi className="text-xl" />, color: '#EC4899', desc: t.technology.techs.raspberrypiDesc },
+    { id: 6, label: t.technology.techs.firebase, icon: <SiFirebase className="text-xl" />, color: '#F59E0B', desc: t.technology.techs.firebaseDesc },
+    { id: 7, label: t.technology.techs.lora, icon: <FiRadio className="text-xl" />, color: '#22C55E', desc: t.technology.techs.loraDesc },
+    { id: 8, label: t.technology.techs.gps, icon: <FiNavigation className="text-xl" />, color: '#3B82F6', desc: t.technology.techs.gpsDesc },
   ];
 
   return (
@@ -832,11 +828,10 @@ function TechStackUniverseSection() {
       <div className="max-w-5xl mx-auto">
         <FadeInUp className="text-center mb-20">
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#06B6D4]/30 bg-[#06B6D4]/10 text-[#06B6D4] text-xs font-semibold tracking-wider uppercase mb-6">
-            Ecosystem
+            {t.technology.ecosystem}
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#F9FAFB]">
-            Tech Stack{' '}
-            <span className="bg-gradient-to-r from-[#06B6D4] to-[#22C55E] bg-clip-text text-transparent">Universe</span>
+            {t.technology.techStackUniverse}
           </h2>
         </FadeInUp>
 
@@ -861,7 +856,7 @@ function TechStackUniverseSection() {
           >
             <div className="text-center">
               <HiOutlineCpuChip className="text-[#22C55E] text-2xl mx-auto mb-1" />
-              <span className="text-[#F9FAFB] text-[10px] font-bold tracking-wider uppercase">AI Rover</span>
+              <span className="text-[#F9FAFB] text-[10px] font-bold tracking-wider uppercase">{t.technology.aiRover}</span>
             </div>
           </motion.div>
 
@@ -940,7 +935,7 @@ function TechStackUniverseSection() {
    SECTION 7 — REAL-TIME TELEMETRY
    ═══════════════════════════════════════════════════════ */
 
-function TelemetrySection() {
+function TelemetrySection({ t }) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-80px' });
   const moistureCount = useAnimatedCounter(68, 1800, isInView);
@@ -948,12 +943,12 @@ function TelemetrySection() {
   const batteryCount = useAnimatedCounter(87, 2000, isInView);
 
   const metrics = [
-    { label: 'Soil Moisture', value: `${moistureCount}%`, icon: <FiDroplet />, color: '#3B82F6', bar: 68 },
-    { label: 'Temperature', value: `${tempCount}°C`, icon: <FiThermometer />, color: '#F59E0B', bar: 58 },
-    { label: 'pH Level', value: '6.8', icon: <HiOutlineBeaker />, color: '#8B5CF6', bar: 49 },
-    { label: 'NPK Status', value: 'Optimal', icon: <FiActivity />, color: '#22C55E', bar: 85 },
-    { label: 'Battery', value: `${batteryCount}%`, icon: <FiBattery />, color: '#06B6D4', bar: 87 },
-    { label: 'GPS', value: 'Connected', icon: <FiMapPin />, color: '#22C55E', bar: 100 },
+    { label: t.technology.metrics.soilMoisture, value: `${moistureCount}%`, icon: <FiDroplet />, color: '#3B82F6', bar: 68 },
+    { label: t.technology.metrics.temperature, value: `${tempCount}°C`, icon: <FiThermometer />, color: '#F59E0B', bar: 58 },
+    { label: t.technology.metrics.phLevel, value: '6.8', icon: <HiOutlineBeaker />, color: '#8B5CF6', bar: 49 },
+    { label: t.technology.metrics.npkStatus, value: t.technology.metrics.optimal, icon: <FiActivity />, color: '#22C55E', bar: 85 },
+    { label: t.technology.metrics.battery, value: `${batteryCount}%`, icon: <FiBattery />, color: '#06B6D4', bar: 87 },
+    { label: t.technology.metrics.gps, value: t.technology.metrics.connected, icon: <FiMapPin />, color: '#22C55E', bar: 100 },
   ];
 
   return (
@@ -961,11 +956,10 @@ function TelemetrySection() {
       <div className="max-w-6xl mx-auto">
         <FadeInUp className="text-center mb-16">
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#F59E0B]/30 bg-[#F59E0B]/10 text-[#F59E0B] text-xs font-semibold tracking-wider uppercase mb-6">
-            Live Telemetry
+            {t.technology.liveTelemetry}
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#F9FAFB]">
-            Real-Time{' '}
-            <span className="bg-gradient-to-r from-[#F59E0B] to-[#22C55E] bg-clip-text text-transparent">Telemetry</span>
+            {t.technology.realTimeTelemetry}
           </h2>
         </FadeInUp>
 
@@ -1024,13 +1018,13 @@ function TelemetrySection() {
    SECTION 8 — FUTURE TECHNOLOGY ROADMAP
    ═══════════════════════════════════════════════════════ */
 
-function RoadmapSection() {
+function RoadmapSection({ t }) {
   const milestones = [
-    { year: '2026', title: 'Autonomous Rover', desc: 'Self-navigating rover with real-time soil analysis and precision intervention capabilities.', color: '#22C55E', status: 'Active' },
-    { year: '2027', title: 'Disease Detection AI', desc: 'Advanced computer vision for instant plant pathology diagnosis and treatment recommendations.', color: '#06B6D4', status: 'In Dev' },
-    { year: '2028', title: 'Smart Farm Mapping', desc: 'Complete 3D terrain mapping with zone-based management and variable-rate application zones.', color: '#8B5CF6', status: 'Planned' },
-    { year: '2029', title: 'Multi-Rover Collaboration', desc: 'Coordinated fleet operations with swarm intelligence for large-scale agricultural operations.', color: '#F59E0B', status: 'Research' },
-    { year: '2030', title: 'Fully Autonomous Farm', desc: 'End-to-end farm automation with zero human intervention from planting to harvesting.', color: '#EC4899', status: 'Vision' },
+    { year: '2026', title: t.technology.milestones.roverTitle, desc: t.technology.milestones.roverDesc, color: '#22C55E', status: t.technology.milestones.statusActive },
+    { year: '2027', title: t.technology.milestones.diseaseTitle, desc: t.technology.milestones.diseaseDesc, color: '#06B6D4', status: t.technology.milestones.statusInDev },
+    { year: '2028', title: t.technology.milestones.mappingTitle, desc: t.technology.milestones.mappingDesc, color: '#8B5CF6', status: t.technology.milestones.statusPlanned },
+    { year: '2029', title: t.technology.milestones.collabTitle, desc: t.technology.milestones.collabDesc, color: '#F59E0B', status: t.technology.milestones.statusResearch },
+    { year: '2030', title: t.technology.milestones.farmTitle, desc: t.technology.milestones.farmDesc, color: '#EC4899', status: t.technology.milestones.statusVision },
   ];
 
   return (
@@ -1038,11 +1032,10 @@ function RoadmapSection() {
       <div className="max-w-6xl mx-auto">
         <FadeInUp className="text-center mb-16">
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#22C55E]/30 bg-[#22C55E]/10 text-[#22C55E] text-xs font-semibold tracking-wider uppercase mb-6">
-            Roadmap
+            {t.technology.roadmap}
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#F9FAFB]">
-            Future Technology{' '}
-            <span className="bg-gradient-to-r from-[#22C55E] to-[#06B6D4] bg-clip-text text-transparent">Roadmap</span>
+            {t.technology.futureRoadmap}
           </h2>
         </FadeInUp>
 
@@ -1213,28 +1206,28 @@ export default function Technology() {
       </div>
 
       {/* Section 1 */}
-      <RoverCoreSection />
+      <RoverCoreSection t={t} />
 
       {/* Section 2 */}
-      <DigitalTwinSection />
+      <DigitalTwinSection t={t} />
 
       {/* Section 3 */}
-      <DecisionEngineSection />
+      <DecisionEngineSection t={t} />
 
       {/* Section 4 */}
-      <SystemArchitectureSection />
+      <SystemArchitectureSection t={t} />
 
       {/* Section 5 */}
-      <CapabilitiesMatrixSection />
+      <CapabilitiesMatrixSection t={t} />
 
       {/* Section 6 */}
-      <TechStackUniverseSection />
+      <TechStackUniverseSection t={t} />
 
       {/* Section 7 */}
-      <TelemetrySection />
+      <TelemetrySection t={t} />
 
       {/* Section 8 */}
-      <RoadmapSection />
+      <RoadmapSection t={t} />
 
       {/* Bottom spacer */}
       <div className="h-20" />
