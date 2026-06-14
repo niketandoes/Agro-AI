@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
+import translations from '../locales';
 import {
   FiCpu, FiDroplet, FiActivity, FiNavigation, FiWifi,
   FiZap, FiTarget, FiEye, FiDatabase, FiCloud,
@@ -1154,6 +1155,18 @@ function RoadmapSection() {
    ═══════════════════════════════════════════════════════════════════════ */
 
 export default function Technology() {
+  const [currentLang, setCurrentLang] = useState(localStorage.getItem('language') || 'en');
+
+  useEffect(() => {
+    const handleLangChange = () => {
+      setCurrentLang(localStorage.getItem('language') || 'en');
+    };
+    window.addEventListener('languageChanged', handleLangChange);
+    return () => window.removeEventListener('languageChanged', handleLangChange);
+  }, []);
+
+  const t = translations[currentLang] || translations.en;
+
   return (
     <div className="min-h-screen bg-[#030712] text-[#F9FAFB] overflow-x-hidden" style={{ fontFamily: "'Inter', 'Segoe UI', system-ui, sans-serif" }}>
       <AnimatedGrid />
@@ -1169,7 +1182,7 @@ export default function Technology() {
         >
           <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#22C55E]/30 bg-[#22C55E]/10 text-[#22C55E] text-sm font-medium mb-6">
             <HiOutlineCpuChip className="text-base" />
-            Technology Overview
+            {t.technology.blueprint || 'Technology Overview'}
           </span>
         </motion.div>
         <motion.h1
@@ -1178,10 +1191,16 @@ export default function Technology() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.15 }}
         >
-          Inside the{' '}
-          <span className="bg-gradient-to-r from-[#22C55E] to-[#06B6D4] bg-clip-text text-transparent">
-            Rover Mind
-          </span>
+          {currentLang === 'en' ? (
+            <>
+              Inside the{' '}
+              <span className="bg-gradient-to-r from-[#22C55E] to-[#06B6D4] bg-clip-text text-transparent">
+                Rover Mind
+              </span>
+            </>
+          ) : (
+            t.technology.title
+          )}
         </motion.h1>
         <motion.p
           className="text-lg text-[#9CA3AF] mt-4 max-w-2xl mx-auto"
@@ -1189,7 +1208,7 @@ export default function Technology() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.3 }}
         >
-          Explore the neural architecture, sensor systems, and AI capabilities powering autonomous precision agriculture.
+          {t.technology.subtitle}
         </motion.p>
       </div>
 

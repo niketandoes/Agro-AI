@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, useInView, useScroll, useTransform, AnimatePresence } from 'framer-motion';
+import translations from '../locales';
 import {
   FiCpu, FiDroplet, FiActivity, FiNavigation,
   FiGrid, FiShield, FiZap, FiTarget, FiEye,
@@ -234,6 +236,18 @@ function RoverIllustration() {
    ════════════════════════════════════════════════════════════════════════════ */
 
 export default function Home() {
+  const [currentLang, setCurrentLang] = useState(localStorage.getItem('language') || 'en');
+
+  useEffect(() => {
+    const handleLangChange = () => {
+      setCurrentLang(localStorage.getItem('language') || 'en');
+    };
+    window.addEventListener('languageChanged', handleLangChange);
+    return () => window.removeEventListener('languageChanged', handleLangChange);
+  }, []);
+
+  const t = translations[currentLang] || translations.en;
+
   /* ── Animated counters for Impact section ── */
   const metricsRef = useRef(null);
   const metricsInView = useInView(metricsRef, { once: true, margin: '-100px' });
@@ -384,7 +398,7 @@ export default function Home() {
               >
                 <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#22C55E]/30 bg-[#22C55E]/10 text-[#22C55E] text-sm font-medium backdrop-blur-sm">
                   <HiOutlineSparkles className="text-base" />
-                  AI Powered Precision Farming
+                  {t.home.heroBadge}
                 </span>
               </motion.div>
 
@@ -395,11 +409,17 @@ export default function Home() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.15 }}
               >
-                Autonomous{' '}
-                <span className="bg-gradient-to-r from-[#22C55E] to-[#06B6D4] bg-clip-text text-transparent">
-                  Intelligence
-                </span>{' '}
-                for Sustainable Farming
+                {currentLang === 'en' ? (
+                  <>
+                    Autonomous{' '}
+                    <span className="bg-gradient-to-r from-[#22C55E] to-[#06B6D4] bg-clip-text text-transparent">
+                      Intelligence
+                    </span>{' '}
+                    for Sustainable Farming
+                  </>
+                ) : (
+                  t.home.heroTitle
+                )}
               </motion.h1>
 
               {/* Subheadline */}
@@ -409,7 +429,7 @@ export default function Home() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.3 }}
               >
-                Real-time soil analysis, precision irrigation, disease detection, and smart resource management through AI-powered agriculture rovers.
+                {t.home.heroDescription}
               </motion.p>
 
               {/* Buttons */}
@@ -419,20 +439,20 @@ export default function Home() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.45 }}
               >
-                <a
-                  href="#technology"
+                <Link
+                  to="/technology"
                   className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#22C55E] to-[#16A34A] text-white font-semibold text-sm transition-all duration-300 hover:shadow-[0_0_30px_rgba(34,197,94,0.3)] hover:scale-[1.03]"
                 >
-                  Explore Technology
+                  {t.home.exploreTechnology}
                   <FiArrowRight className="transition-transform group-hover:translate-x-1" />
-                </a>
-                <a
-                  href="#demo"
+                </Link>
+                <Link
+                  to="/disease-detection"
                   className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-xl border border-white/15 bg-white/5 backdrop-blur-sm text-[#F9FAFB] font-semibold text-sm transition-all duration-300 hover:bg-white/10 hover:border-white/25 hover:scale-[1.03]"
                 >
                   <FiPlay className="text-[#06B6D4]" />
-                  Try AI Disease Detection
-                </a>
+                  {t.home.tryDiseaseDetection}
+                </Link>
               </motion.div>
 
               {/* Stats Grid */}

@@ -8,6 +8,7 @@ import {
 } from 'react-icons/fi';
 import { HiOutlineSparkles, HiOutlineCpuChip } from 'react-icons/hi2';
 import { Link } from 'react-router-dom';
+import translations from '../locales';
 
 /* ─── Glowing Particles Overlay ─── */
 function GlowingParticles() {
@@ -614,7 +615,16 @@ const TRANSLATIONS = {
 };
 
 export default function DiseaseDetection() {
-  const [language, setLanguage] = useState('en');
+  const [language, setLanguage] = useState(localStorage.getItem('language') || 'en');
+
+  // Sync language with global LanguageSwitcher
+  useEffect(() => {
+    const handleLangChange = () => {
+      setLanguage(localStorage.getItem('language') || 'en');
+    };
+    window.addEventListener('languageChanged', handleLangChange);
+    return () => window.removeEventListener('languageChanged', handleLangChange);
+  }, []);
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   
@@ -750,71 +760,6 @@ export default function DiseaseDetection() {
       <GridOverlay />
       <GlowingParticles />
 
-      {/* ═══════════════════════════════════════════════════════════════
-          PERSISTENT NAVIGATION HEADER
-          ═══════════════════════════════════════════════════════════════ */}
-      <header className="sticky top-4 left-0 right-0 z-40 max-w-7xl mx-auto px-4">
-        <div className="w-full rounded-2xl border border-white/[0.08] bg-[#111827]/70 backdrop-blur-md px-6 py-4 flex items-center justify-between shadow-2xl shadow-black/40">
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#22C55E] to-[#06B6D4] flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
-              <HiOutlineCpuChip className="text-white text-xl" />
-            </div>
-            <div>
-              <span className="text-[#F9FAFB] font-bold text-sm tracking-wider uppercase block">AgroAI Rover</span>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#22C55E] inline-block relative" />
-                <span className="text-[10px] text-[#9CA3AF] font-medium tracking-wide font-mono">PLANT DOCTOR V2.4</span>
-              </div>
-            </div>
-          </Link>
-
-          {/* Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1.5 bg-[#030712]/50 border border-white/5 rounded-xl p-1">
-            <Link
-              to="/"
-              className="px-4 py-2 rounded-lg text-xs font-semibold text-[#9CA3AF] hover:text-[#F9FAFB] hover:bg-white/5 transition-all duration-200"
-            >
-              Home
-            </Link>
-            <Link
-              to="/technology"
-              className="px-4 py-2 rounded-lg text-xs font-semibold text-[#9CA3AF] hover:text-[#F9FAFB] hover:bg-white/5 transition-all duration-200"
-            >
-              Technology Showcase
-            </Link>
-            <Link
-              to="/dashboard"
-              className="px-4 py-2 rounded-lg text-xs font-semibold text-[#9CA3AF] hover:text-[#F9FAFB] hover:bg-white/5 transition-all duration-200"
-            >
-              Farmer Dashboard
-            </Link>
-            <Link
-              to="/disease-detection"
-              className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#22C55E]/10 border border-[#22C55E]/20 text-[#22C55E] shadow-[0_0_15px_rgba(34,197,94,0.15)] transition-all duration-200"
-            >
-              AI Plant Doctor
-            </Link>
-          </nav>
-
-          {/* Language Selector (Indian Languages supported) */}
-          <div className="flex items-center gap-2">
-            <FiGlobe className="text-[#22C55E] text-sm hidden sm:inline" />
-            <select
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              className="bg-[#111827] border border-white/10 text-xs font-medium text-[#F9FAFB] rounded-lg py-1.5 px-3 focus:outline-none focus:border-[#22C55E]/50 cursor-pointer"
-            >
-              <option value="en">English</option>
-              <option value="hi">हिंदी (Hindi)</option>
-              <option value="mr">मराठी (Marathi)</option>
-              <option value="ta">தமிழ் (Tamil)</option>
-              <option value="te">తెలుగు (Telugu)</option>
-              <option value="pb">ਪੰਜਾਬੀ (Punjabi)</option>
-              <option value="gu">ગુજરાતી (Gujarati)</option>
-            </select>
-          </div>
-        </div>
-      </header>
 
       {/* Main Container */}
       <main className="max-w-7xl mx-auto px-4 mt-8 relative z-10">

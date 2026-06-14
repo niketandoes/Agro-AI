@@ -9,6 +9,7 @@ import {
 } from 'react-icons/fi';
 import { HiOutlineSparkles, HiOutlineCpuChip } from 'react-icons/hi2';
 import { Link } from 'react-router-dom';
+import translations from '../locales';
 
 /* ─── Animated Counter Component ─── */
 function AnimatedCounter({ target, suffix = '', duration = 1500 }) {
@@ -413,6 +414,18 @@ function Plant3D({ healthState }) {
 
 /* ─── Main Dashboard Page ─── */
 export default function Dashboard() {
+  const [currentLang, setCurrentLang] = useState(localStorage.getItem('language') || 'en');
+
+  useEffect(() => {
+    const handleLangChange = () => {
+      setCurrentLang(localStorage.getItem('language') || 'en');
+    };
+    window.addEventListener('languageChanged', handleLangChange);
+    return () => window.removeEventListener('languageChanged', handleLangChange);
+  }, []);
+
+  const t = translations[currentLang] || translations.en;
+
   const [selectedZoneId, setSelectedZoneId] = useState(null);
 
   // Initial zone configuration
@@ -536,61 +549,6 @@ export default function Dashboard() {
       <GridOverlay />
       <GlowingParticles />
 
-      {/* ═══════════════════════════════════════════════════════════════
-          PERSISTENT FLOATING HEADER NAVBAR
-          ═══════════════════════════════════════════════════════════════ */}
-      <header className="sticky top-4 left-0 right-0 z-40 max-w-7xl mx-auto px-4">
-        <div className="w-full rounded-2xl border border-white/[0.08] bg-[#111827]/70 backdrop-blur-md px-6 py-4 flex items-center justify-between shadow-2xl shadow-black/40">
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#22C55E] to-[#06B6D4] flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
-              <HiOutlineCpuChip className="text-white text-xl" />
-            </div>
-            <div>
-              <span className="text-[#F9FAFB] font-bold text-sm tracking-wider uppercase block">AgroAI Rover</span>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#22C55E] inline-block relative">
-                  <span className="absolute inset-0 rounded-full bg-[#22C55E] animate-ping opacity-75" />
-                </span>
-                <span className="text-[10px] text-[#22C55E] font-medium tracking-wide">ROVER ONLINE</span>
-              </div>
-            </div>
-          </Link>
-
-          {/* Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1.5 bg-[#030712]/50 border border-white/5 rounded-xl p-1">
-            <Link
-              to="/"
-              className="px-4 py-2 rounded-lg text-xs font-semibold text-[#9CA3AF] hover:text-[#F9FAFB] hover:bg-white/5 transition-all duration-200"
-            >
-              Home
-            </Link>
-            <Link
-              to="/technology"
-              className="px-4 py-2 rounded-lg text-xs font-semibold text-[#9CA3AF] hover:text-[#F9FAFB] hover:bg-white/5 transition-all duration-200"
-            >
-              Technology Showcase
-            </Link>
-            <Link
-              to="/dashboard"
-              className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#22C55E]/10 border border-[#22C55E]/20 text-[#22C55E] shadow-[0_0_15px_rgba(34,197,94,0.15)] transition-all duration-200"
-            >
-              Farmer Dashboard
-            </Link>
-          </nav>
-
-          {/* User Profile / Info */}
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:block text-right">
-              <span className="text-xs font-semibold block text-[#F9FAFB]">S. Patel</span>
-              <span className="text-[10px] text-[#9CA3AF] block font-mono">Patel Farms - Zone C</span>
-            </div>
-            <div className="w-9 h-9 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-[#22C55E] font-bold text-sm">
-              SP
-            </div>
-          </div>
-        </div>
-      </header>
-
       {/* Main Container */}
       <main className="max-w-7xl mx-auto px-4 mt-8 relative z-10">
         
@@ -606,7 +564,7 @@ export default function Dashboard() {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">👋</span>
-                  <h1 className="text-3xl font-bold text-[#F9FAFB] tracking-tight">Good Morning, Farmer</h1>
+                  <h1 className="text-3xl font-bold text-[#F9FAFB] tracking-tight">{t.dashboard.greeting}</h1>
                 </div>
                 <p className="text-[#9CA3AF] text-sm mt-1">Your farm is performing well today. 4 out of 6 zones are fully optimal.</p>
               </div>
@@ -614,10 +572,10 @@ export default function Dashboard() {
               {/* Status Row */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 w-full md:w-auto">
                 {[
-                  { label: 'Farm Health', value: 'Healthy', icon: <FiCheckCircle className="text-emerald-400 text-lg" />, color: 'border-emerald-500/30 bg-emerald-500/5 text-emerald-400' },
-                  { label: 'Water Status', value: 'Attention Needed', icon: <FiAlertTriangle className="text-amber-400 text-lg animate-bounce" />, color: 'border-amber-500/30 bg-amber-500/5 text-amber-400' },
-                  { label: 'Disease Risk', value: 'Low Risk', icon: <FiAlertCircle className="text-emerald-400 text-lg" />, color: 'border-emerald-500/30 bg-emerald-500/5 text-emerald-400' },
-                  { label: 'Rover Status', value: 'Active Scanning', icon: <FiActivity className="text-cyan-400 text-lg animate-pulse" />, color: 'border-cyan-500/30 bg-cyan-500/5 text-cyan-400' }
+                  { label: t.dashboard.farmHealth, value: t.common.healthy, icon: <FiCheckCircle className="text-emerald-400 text-lg" />, color: 'border-emerald-500/30 bg-emerald-500/5 text-emerald-400' },
+                  { label: t.dashboard.waterStatus, value: t.common.warning, icon: <FiAlertTriangle className="text-amber-400 text-lg animate-bounce" />, color: 'border-amber-500/30 bg-amber-500/5 text-amber-400' },
+                  { label: t.dashboard.diseaseRisk, value: t.common.healthy, icon: <FiAlertCircle className="text-emerald-400 text-lg" />, color: 'border-emerald-500/30 bg-emerald-500/5 text-emerald-400' },
+                  { label: t.dashboard.roverStatus, value: t.common.online, icon: <FiActivity className="text-cyan-400 text-lg animate-pulse" />, color: 'border-cyan-500/30 bg-cyan-500/5 text-cyan-400' }
                 ].map((status, index) => (
                   <div
                     key={index}
@@ -732,7 +690,7 @@ export default function Dashboard() {
                 <div className="flex justify-between items-center mb-6">
                   <div>
                     <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">AI Operations Center</span>
-                    <h2 className="text-xl font-bold text-[#F9FAFB]">Today's Recommendations</h2>
+                    <h2 className="text-xl font-bold text-[#F9FAFB]">{t.dashboard.recommendations}</h2>
                   </div>
                   <span className="px-3 py-1 rounded-full border border-[#22C55E]/20 bg-[#22C55E]/5 text-[10px] font-bold text-[#22C55E] tracking-wider uppercase flex items-center gap-1.5">
                     <HiOutlineSparkles className="text-sm" /> AI Precision Engine
@@ -984,7 +942,7 @@ export default function Dashboard() {
               <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl">
                 <div className="mb-4">
                   <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">Composite Averages</span>
-                  <h2 className="text-lg font-bold text-[#F9FAFB]">Soil Health Summary</h2>
+                  <h2 className="text-lg font-bold text-[#F9FAFB]">{t.dashboard.soilSummary}</h2>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3.5">
