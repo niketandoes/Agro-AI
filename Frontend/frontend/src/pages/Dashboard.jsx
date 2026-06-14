@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import TrendChart from '../components/TrendChart';
 import {
   FiActivity, FiDroplet, FiBattery, FiWifi, FiClock,
   FiCheckCircle, FiAlertTriangle, FiAlertCircle,
@@ -629,15 +630,148 @@ export default function Dashboard() {
           </div>
         </section>
 
+        
         {/* ═══════════════════════════════════════════════════════════════
-            DASHBOARD CONTENT GRID
+            DASHBOARD CONTENT GRID (RESTRUCTURED)
             ═══════════════════════════════════════════════════════════════ */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="flex flex-col space-y-8 pb-12">
           
-          {/* LEFT 8 COLUMNS: INTERACTIVE MAP, RECOMMENDATIONS, METRICS */}
-          <div className="lg:col-span-8 space-y-8">
-            
-            {/* SECTION 3 — INTERACTIVE FARM MAP (CENTERPIECE) */}
+          {/* ROW 1: STATISTICAL & MEASURED INFO */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="h-full flex flex-col">{/* SECTION 8 — WEEKLY FARM REPORT */}
+            <section>
+              <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl">
+                <div className="mb-4">
+                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.weeklySummary}</span>
+                  <h2 className="text-lg font-bold text-[#F9FAFB]">{t.dashboard.weeklyFarmReport}</h2>
+                </div>
+
+                {/* Progress bars instead of charts */}
+                <div className="space-y-4">
+                  <div>
+                    <div className="flex justify-between text-xs mb-1.5">
+                      <span className="text-[#9CA3AF] font-medium">{t.dashboard.healthyZonesProgress}</span>
+                      <span className="text-[#22C55E] font-bold">67%</span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
+                      <motion.div
+                        className="h-full bg-gradient-to-r from-emerald-500 to-[#22C55E]"
+                        initial={{ width: 0 }}
+                        whileInView={{ width: '67%' }}
+                        transition={{ duration: 1, ease: 'easeOut' }}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-xs mb-1.5">
+                      <span className="text-[#9CA3AF] font-medium">{t.dashboard.attentionZonesProgress}</span>
+                      <span className="text-amber-400 font-bold">17%</span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
+                      <motion.div
+                        className="h-full bg-amber-400"
+                        initial={{ width: 0 }}
+                        whileInView={{ width: '17%' }}
+                        transition={{ duration: 1, ease: 'easeOut' }}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-xs mb-1.5">
+                      <span className="text-[#9CA3AF] font-medium">{t.dashboard.criticalZonesProgress}</span>
+                      <span className="text-red-400 font-bold">17%</span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
+                      <motion.div
+                        className="h-full bg-red-500"
+                        initial={{ width: 0 }}
+                        whileInView={{ width: '17%' }}
+                        transition={{ duration: 1, ease: 'easeOut' }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section></div>
+            <div className="h-full flex flex-col">{/* SECTION 5 — SOIL HEALTH SUMMARY */}
+            <section>
+              <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl">
+                <div className="mb-4">
+                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.compositeAverages}</span>
+                  <h2 className="text-lg font-bold text-[#F9FAFB]">{t.dashboard.soilSummary}</h2>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3.5">
+                  {[
+                    { label: t.dashboard.soilMoisture, value: '68%', status: t.dashboard.good, icon: <FiDroplet className="text-cyan-400" />, statusStyle: 'text-green-400' },
+                    { label: t.dashboard.phLevel, value: '6.8', status: t.dashboard.optimal, icon: <FiSliders className="text-green-400" />, statusStyle: 'text-green-400' },
+                    { label: t.dashboard.nitrogenContent || 'Nitrogen', value: t.dashboard.deficient, status: t.dashboard.attention, icon: <FiTarget className="text-amber-400" />, statusStyle: 'text-amber-400 animate-pulse' },
+                    { label: t.technology.metrics.temperature, value: '29°C', status: t.dashboard.normal, icon: <FiSun className="text-orange-400" />, statusStyle: 'text-[#9CA3AF]' }
+                  ].map((metric, index) => (
+                    <div
+                      key={index}
+                      className="p-3.5 rounded-xl border border-white/[0.05] bg-white/[0.02] hover:border-white/10 transition-all duration-300 flex flex-col justify-between"
+                    >
+                      <div className="flex justify-between items-center mb-1">
+                        <span className="text-[10px] text-[#9CA3AF] font-medium leading-none">{metric.label}</span>
+                        <span className="text-xs">{metric.icon}</span>
+                      </div>
+                      <div className="my-1">
+                        <span className="text-2xl font-bold text-[#F9FAFB] tracking-tight">{metric.value}</span>
+                      </div>
+                      <span className={`text-[10px] font-semibold ${metric.statusStyle}`}>{metric.status}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section></div>
+            <div className="h-full flex flex-col">{/* SECTION 7 — RESOURCE SAVINGS */}
+            <section>
+              <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl">
+                <div className="mb-5">
+                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.environmentalImpact}</span>
+                  <h2 className="text-xl font-bold text-[#F9FAFB]">{t.dashboard.resourceSavingsTitle}</h2>
+                </div>
+
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {[
+                    { label: t.dashboard.waterSaved, value: '40', suffix: '%', desc: t.dashboard.waterSavedDesc, color: 'from-[#06B6D4] to-cyan-500', icon: <FiDroplet className="text-cyan-400" /> },
+                    { label: t.dashboard.fertilizerSaved, value: '30', suffix: '%', desc: t.dashboard.fertilizerSavedDesc, color: 'from-[#22C55E] to-emerald-500', icon: <FiTarget className="text-green-400" /> },
+                    { label: t.dashboard.laborReduced, value: '60', suffix: '%', desc: t.dashboard.laborReducedDesc, color: 'from-purple-500 to-indigo-500', icon: <FiZap className="text-purple-400" /> },
+                    { label: t.dashboard.yieldIncrease, value: '25', suffix: '%', desc: t.dashboard.yieldIncreaseDesc, color: 'from-amber-500 to-orange-500', icon: <FiTrendingUp className="text-amber-400" /> }
+                  ].map((saving, index) => (
+                    <div
+                      key={index}
+                      className="p-4 rounded-xl border border-white/[0.05] bg-white/[0.02] flex flex-col justify-between hover:border-white/10 transition-all duration-300"
+                    >
+                      <div className="flex justify-between items-start mb-2">
+                        <span className="text-[10px] text-[#9CA3AF] uppercase font-mono tracking-wider">{saving.label}</span>
+                        <div className="p-1 rounded-md bg-white/5">{saving.icon}</div>
+                      </div>
+                      <div className="my-2">
+                        <span className="text-3xl font-extrabold text-[#F9FAFB] tracking-tight">
+                          <AnimatedCounter target={saving.value} suffix={saving.suffix} />
+                        </span>
+                      </div>
+                      <span className="text-[10px] text-[#9CA3AF] leading-tight block mt-1 border-t border-white/5 pt-2">{saving.desc}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section></div>
+          </div>
+
+          {/* ROW 2: TREND CHART */}
+          <div className="w-full">
+            <TrendChart t={t} />
+          </div>
+
+          {/* ROW 3: VISUALS (MAP & PLANT) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-8 flex flex-col space-y-8">
+              {/* SECTION 3 — INTERACTIVE FARM MAP (CENTERPIECE) */}
             <section className="relative">
               <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl">
                 <div className="flex justify-between items-center mb-6">
@@ -715,7 +849,59 @@ export default function Dashboard() {
                 </p>
               </div>
             </section>
+            </div>
+            <div className="lg:col-span-4 flex flex-col space-y-8">
+              {/* VIRTUAL PLANT DIGITAL TWIN (USER ADDED FEATURE) */}
+            <section>
+              <Plant3D healthState={activeZone.healthState} t={t} />
+            </section>
+              
+            </div>
+          </div>
 
+          {/* ROW 4: BOTTOM / RECOMMENDATIONS & QUICK ACTIONS */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* SECTION 6 — DISEASE ALERTS */}
+            <section>
+              <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl">
+                <div className="mb-4 flex items-center justify-between">
+                  <div>
+                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.plantPathologyLog}</span>
+                    <h2 className="text-lg font-bold text-[#F9FAFB]">{t.dashboard.diseaseAlerts}</h2>
+                  </div>
+                  <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
+                </div>
+
+                <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/5 hover:bg-red-500/[0.07] transition-all duration-300">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-[#F9FAFB]">{t.dashboard.tomatoPlant}</span>
+                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-red-500/10 text-red-400 border border-red-500/20">{t.dashboard.zones?.E?.name || 'Zone E'}</span>
+                  </div>
+
+                  <div className="mt-3.5 space-y-2 text-xs">
+                    <div className="flex justify-between">
+                      <span className="text-[#9CA3AF]">{t.dashboard.diseaseDetected}:</span>
+                      <span className="font-semibold text-red-400">{t.dashboard.earlyBlight}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[#9CA3AF]">{t.dashboard.confidenceLevel}:</span>
+                      <span className="font-mono font-bold text-[#F9FAFB]">96%</span>
+                    </div>
+                    <div className="flex justify-between pt-1 border-t border-white/5">
+                      <span className="text-[#9CA3AF]">{t.dashboard.treatment}:</span>
+                      <span className="font-semibold text-green-400">{t.dashboard.copperFungicide}</span>
+                    </div>
+                  </div>
+
+                  <Link
+                    to="/disease-detection"
+                    className="w-full mt-4 py-2.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-white font-semibold text-xs transition-all duration-300 block text-center border border-red-500/30"
+                  >
+                    {t.dashboard.viewFullAnalysis}
+                  </Link>
+                </div>
+              </div>
+            </section>
             {/* SECTION 2 — TODAY'S AI RECOMMENDATIONS */}
             <section>
               <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl relative overflow-hidden">
@@ -820,332 +1006,8 @@ export default function Dashboard() {
                 </AnimatePresence>
               </div>
             </section>
-
-            {/* SECTION 7 — RESOURCE SAVINGS */}
-            <section>
-              <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl">
-                <div className="mb-5">
-                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.environmentalImpact}</span>
-                  <h2 className="text-xl font-bold text-[#F9FAFB]">{t.dashboard.resourceSavingsTitle}</h2>
-                </div>
-
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {[
-                    { label: t.dashboard.waterSaved, value: '40', suffix: '%', desc: t.dashboard.waterSavedDesc, color: 'from-[#06B6D4] to-cyan-500', icon: <FiDroplet className="text-cyan-400" /> },
-                    { label: t.dashboard.fertilizerSaved, value: '30', suffix: '%', desc: t.dashboard.fertilizerSavedDesc, color: 'from-[#22C55E] to-emerald-500', icon: <FiTarget className="text-green-400" /> },
-                    { label: t.dashboard.laborReduced, value: '60', suffix: '%', desc: t.dashboard.laborReducedDesc, color: 'from-purple-500 to-indigo-500', icon: <FiZap className="text-purple-400" /> },
-                    { label: t.dashboard.yieldIncrease, value: '25', suffix: '%', desc: t.dashboard.yieldIncreaseDesc, color: 'from-amber-500 to-orange-500', icon: <FiTrendingUp className="text-amber-400" /> }
-                  ].map((saving, index) => (
-                    <div
-                      key={index}
-                      className="p-4 rounded-xl border border-white/[0.05] bg-white/[0.02] flex flex-col justify-between hover:border-white/10 transition-all duration-300"
-                    >
-                      <div className="flex justify-between items-start mb-2">
-                        <span className="text-[10px] text-[#9CA3AF] uppercase font-mono tracking-wider">{saving.label}</span>
-                        <div className="p-1 rounded-md bg-white/5">{saving.icon}</div>
-                      </div>
-                      <div className="my-2">
-                        <span className="text-3xl font-extrabold text-[#F9FAFB] tracking-tight">
-                          <AnimatedCounter target={saving.value} suffix={saving.suffix} />
-                        </span>
-                      </div>
-                      <span className="text-[10px] text-[#9CA3AF] leading-tight block mt-1 border-t border-white/5 pt-2">{saving.desc}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
-
           </div>
 
-          {/* RIGHT 4 COLUMNS: 3D PLANT TWIN, ROVER TELEMETRY, HEALTH METRICS, SIDE DRAWER */}
-          <div className="lg:col-span-4 space-y-8">
-            
-            {/* VIRTUAL PLANT DIGITAL TWIN (USER ADDED FEATURE) */}
-            <section>
-              <Plant3D healthState={activeZone.healthState} t={t} />
-            </section>
-
-            {/* SECTION 4 — ROVER STATUS */}
-            <section>
-              <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl relative overflow-hidden">
-                <div className="flex justify-between items-start mb-4">
-                  <div>
-                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.roverTelemetry}</span>
-                    <h2 className="text-lg font-bold text-[#F9FAFB]">{t.dashboard.roverStatusTitle}</h2>
-                  </div>
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 relative flex items-center justify-center">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping absolute" />
-                  </span>
-                </div>
-
-                {/* Pulse illustration box */}
-                <div className="w-full h-32 rounded-xl bg-[#030712]/50 border border-white/5 flex items-center justify-center relative mb-4">
-                  {/* Glowing Radar lines */}
-                  <motion.div
-                    className="absolute w-24 h-24 rounded-full border border-cyan-500/20"
-                    animate={{ scale: [1, 1.8, 1], opacity: [0.6, 0, 0.6] }}
-                    transition={{ duration: 3, repeat: Infinity, ease: 'easeOut' }}
-                  />
-                  <motion.div
-                    className="absolute w-24 h-24 rounded-full border border-green-500/15"
-                    animate={{ scale: [1, 2.2, 1], opacity: [0.4, 0, 0.4] }}
-                    transition={{ duration: 4, delay: 1, repeat: Infinity, ease: 'easeOut' }}
-                  />
-
-                  {/* SVG Rover drawing */}
-                  <svg width="60" height="50" viewBox="0 0 64 64" className="z-10 text-cyan-400 relative">
-                    <motion.g
-                      animate={{ y: [0, -2, 0] }}
-                      transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-                    >
-                      {/* Antennas */}
-                      <line x1="32" y1="20" x2="32" y2="8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                      <circle cx="32" cy="6" r="2.5" className="fill-cyan-400 animate-pulse" />
-                      
-                      {/* Body */}
-                      <rect x="16" y="20" width="32" height="18" rx="4" fill="#1e293b" stroke="currentColor" strokeWidth="2.5" />
-                      
-                      {/* Sensor Eye */}
-                      <rect x="22" y="24" width="20" height="6" rx="1.5" fill="#0f172a" stroke="currentColor" strokeWidth="1.5" />
-                      <circle cx="32" cy="27" r="2" fill="#ef4444" className="animate-ping" style={{ animationDuration: '1s' }} />
-                      <circle cx="32" cy="27" r="1.5" fill="#ef4444" />
-                      
-                      {/* Wheel base */}
-                      <line x1="12" y1="38" x2="52" y2="38" stroke="currentColor" strokeWidth="2.5" />
-                      
-                      {/* Rotating Wheels */}
-                      {[15, 32, 49].map((wx) => (
-                        <motion.circle
-                          key={wx}
-                          cx={wx}
-                          cy="42"
-                          r="5.5"
-                          fill="#0f172a"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          animate={{ rotate: 360 }}
-                          transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
-                        />
-                      ))}
-                    </motion.g>
-                  </svg>
-                </div>
-
-                {/* Telemetry data list */}
-                <div className="grid grid-cols-2 gap-3.5 text-xs">
-                  <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/5">
-                    <span className="text-[#9CA3AF] block font-mono text-[9px] uppercase tracking-wider">{t.dashboard.currentTask}</span>
-                    <span className="font-bold text-[#F9FAFB] block mt-0.5">{t.dashboard.scanningSoil}</span>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/5">
-                    <span className="text-[#9CA3AF] block font-mono text-[9px] uppercase tracking-wider">{t.dashboard.location}</span>
-                    <span className="font-bold text-[#F9FAFB] block mt-0.5">{t.dashboard.zones?.C?.name || 'Zone C'} ({t.dashboard.zones?.C?.desc || 'Center'})</span>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/5 flex items-center justify-between">
-                    <div>
-                      <span className="text-[#9CA3AF] block font-mono text-[9px] uppercase tracking-wider">{t.dashboard.battery}</span>
-                      <span className="font-bold text-[#F9FAFB] block mt-0.5">87%</span>
-                    </div>
-                    <FiBattery className="text-green-400 text-base" />
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/5 flex items-center justify-between">
-                    <div>
-                      <span className="text-[#9CA3AF] block font-mono text-[9px] uppercase tracking-wider">{t.dashboard.gpsStatus}</span>
-                      <span className="font-bold text-[#F9FAFB] block mt-0.5">{t.dashboard.connected || t.common.online}</span>
-                    </div>
-                    <FiWifi className="text-cyan-400 text-base" />
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/5">
-                    <span className="text-[#9CA3AF] block font-mono text-[9px] uppercase tracking-wider">{t.dashboard.coverageToday}</span>
-                    <span className="font-bold text-[#F9FAFB] block mt-0.5">{t.dashboard.acres18}</span>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/5 flex items-center justify-between">
-                    <div>
-                      <span className="text-[#9CA3AF] block font-mono text-[9px] uppercase tracking-wider">{t.dashboard.remaining}</span>
-                      <span className="font-bold text-[#F9FAFB] block mt-0.5">{t.dashboard.hours2}</span>
-                    </div>
-                    <FiClock className="text-slate-400 text-sm" />
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* SECTION 5 — SOIL HEALTH SUMMARY */}
-            <section>
-              <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl">
-                <div className="mb-4">
-                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.compositeAverages}</span>
-                  <h2 className="text-lg font-bold text-[#F9FAFB]">{t.dashboard.soilSummary}</h2>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3.5">
-                  {[
-                    { label: t.dashboard.soilMoisture, value: '68%', status: t.dashboard.good, icon: <FiDroplet className="text-cyan-400" />, statusStyle: 'text-green-400' },
-                    { label: t.dashboard.phLevel, value: '6.8', status: t.dashboard.optimal, icon: <FiSliders className="text-green-400" />, statusStyle: 'text-green-400' },
-                    { label: t.dashboard.nitrogenContent || 'Nitrogen', value: t.dashboard.deficient, status: t.dashboard.attention, icon: <FiTarget className="text-amber-400" />, statusStyle: 'text-amber-400 animate-pulse' },
-                    { label: t.technology.metrics.temperature, value: '29°C', status: t.dashboard.normal, icon: <FiSun className="text-orange-400" />, statusStyle: 'text-[#9CA3AF]' }
-                  ].map((metric, index) => (
-                    <div
-                      key={index}
-                      className="p-3.5 rounded-xl border border-white/[0.05] bg-white/[0.02] hover:border-white/10 transition-all duration-300 flex flex-col justify-between"
-                    >
-                      <div className="flex justify-between items-center mb-1">
-                        <span className="text-[10px] text-[#9CA3AF] font-medium leading-none">{metric.label}</span>
-                        <span className="text-xs">{metric.icon}</span>
-                      </div>
-                      <div className="my-1">
-                        <span className="text-2xl font-bold text-[#F9FAFB] tracking-tight">{metric.value}</span>
-                      </div>
-                      <span className={`text-[10px] font-semibold ${metric.statusStyle}`}>{metric.status}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* SECTION 6 — DISEASE ALERTS */}
-            <section>
-              <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl">
-                <div className="mb-4 flex items-center justify-between">
-                  <div>
-                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.plantPathologyLog}</span>
-                    <h2 className="text-lg font-bold text-[#F9FAFB]">{t.dashboard.diseaseAlerts}</h2>
-                  </div>
-                  <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
-                </div>
-
-                <div className="p-4 rounded-xl border border-red-500/20 bg-red-500/5 hover:bg-red-500/[0.07] transition-all duration-300">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#F9FAFB]">{t.dashboard.tomatoPlant}</span>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-red-500/10 text-red-400 border border-red-500/20">{t.dashboard.zones?.E?.name || 'Zone E'}</span>
-                  </div>
-
-                  <div className="mt-3.5 space-y-2 text-xs">
-                    <div className="flex justify-between">
-                      <span className="text-[#9CA3AF]">{t.dashboard.diseaseDetected}:</span>
-                      <span className="font-semibold text-red-400">{t.dashboard.earlyBlight}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#9CA3AF]">{t.dashboard.confidenceLevel}:</span>
-                      <span className="font-mono font-bold text-[#F9FAFB]">96%</span>
-                    </div>
-                    <div className="flex justify-between pt-1 border-t border-white/5">
-                      <span className="text-[#9CA3AF]">{t.dashboard.treatment}:</span>
-                      <span className="font-semibold text-green-400">{t.dashboard.copperFungicide}</span>
-                    </div>
-                  </div>
-
-                  <Link
-                    to="/disease-detection"
-                    className="w-full mt-4 py-2.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-white font-semibold text-xs transition-all duration-300 block text-center border border-red-500/30"
-                  >
-                    {t.dashboard.viewFullAnalysis}
-                  </Link>
-                </div>
-              </div>
-            </section>
-
-            {/* SECTION 8 — WEEKLY FARM REPORT */}
-            <section>
-              <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl">
-                <div className="mb-4">
-                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.weeklySummary}</span>
-                  <h2 className="text-lg font-bold text-[#F9FAFB]">{t.dashboard.weeklyFarmReport}</h2>
-                </div>
-
-                {/* Progress bars instead of charts */}
-                <div className="space-y-4">
-                  <div>
-                    <div className="flex justify-between text-xs mb-1.5">
-                      <span className="text-[#9CA3AF] font-medium">{t.dashboard.healthyZonesProgress}</span>
-                      <span className="text-[#22C55E] font-bold">67%</span>
-                    </div>
-                    <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
-                      <motion.div
-                        className="h-full bg-gradient-to-r from-emerald-500 to-[#22C55E]"
-                        initial={{ width: 0 }}
-                        whileInView={{ width: '67%' }}
-                        transition={{ duration: 1, ease: 'easeOut' }}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between text-xs mb-1.5">
-                      <span className="text-[#9CA3AF] font-medium">{t.dashboard.attentionZonesProgress}</span>
-                      <span className="text-amber-400 font-bold">17%</span>
-                    </div>
-                    <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
-                      <motion.div
-                        className="h-full bg-amber-400"
-                        initial={{ width: 0 }}
-                        whileInView={{ width: '17%' }}
-                        transition={{ duration: 1, ease: 'easeOut' }}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between text-xs mb-1.5">
-                      <span className="text-[#9CA3AF] font-medium">{t.dashboard.criticalZonesProgress}</span>
-                      <span className="text-red-400 font-bold">17%</span>
-                    </div>
-                    <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
-                      <motion.div
-                        className="h-full bg-red-500"
-                        initial={{ width: 0 }}
-                        whileInView={{ width: '17%' }}
-                        transition={{ duration: 1, ease: 'easeOut' }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* SECTION 9 — QUICK ACTIONS */}
-            <section>
-              <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl">
-                <div className="mb-4">
-                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{t.dashboard.roverCommands}</span>
-                  <h2 className="text-lg font-bold text-[#F9FAFB]">{t.dashboard.quickActions}</h2>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    onClick={() => triggerAction(t.dashboard.cmdStartSoilScan)}
-                    className="p-3 rounded-xl border border-white/10 bg-white/5 text-[#F9FAFB] font-semibold text-xs flex flex-col items-center gap-2 transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:scale-[1.02]"
-                  >
-                    <FiPlay className="text-green-400 text-lg" />
-                    <span>{t.dashboard.cmdStartSoilScan}</span>
-                  </button>
-                  <button
-                    onClick={() => triggerAction(t.dashboard.cmdRunDiseaseAI)}
-                    className="p-3 rounded-xl border border-white/10 bg-white/5 text-[#F9FAFB] font-semibold text-xs flex flex-col items-center gap-2 transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:scale-[1.02]"
-                  >
-                    <FiRefreshCw className="text-cyan-400 text-lg" />
-                    <span>{t.dashboard.cmdRunDiseaseAI}</span>
-                  </button>
-                  <button
-                    onClick={() => triggerAction(t.dashboard.cmdViewFarmMap)}
-                    className="p-3 rounded-xl border border-white/10 bg-white/5 text-[#F9FAFB] font-semibold text-xs flex flex-col items-center gap-2 transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:scale-[1.02]"
-                  >
-                    <FiMap className="text-purple-400 text-lg" />
-                    <span>{t.dashboard.cmdViewFarmMap}</span>
-                  </button>
-                  <button
-                    onClick={() => triggerAction(t.dashboard.cmdDownloadReport)}
-                    className="p-3 rounded-xl border border-white/10 bg-white/5 text-[#F9FAFB] font-semibold text-xs flex flex-col items-center gap-2 transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:scale-[1.02]"
-                  >
-                    <FiDownload className="text-amber-400 text-lg" />
-                    <span>Download Report</span>
-                  </button>
-                </div>
-              </div>
-            </section>
-
-          </div>
         </div>
       </main>
 

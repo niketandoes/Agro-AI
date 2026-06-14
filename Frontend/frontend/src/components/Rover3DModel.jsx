@@ -7,11 +7,12 @@ import {
 import { HiOutlineBeaker } from 'react-icons/hi2';
 
 // Basic 3D Box Helper Component
-function Box3D({ w, h, d, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, onClick, active = false, label }) {
+function Box3D({ w, h, d, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, onClick, active = false, label, defected = false }) {
   // Darken/lighten logic for pseudo-lighting
+  const baseColor = defected ? '#ef4444' : color;
   const faces = [
-    { name: 'front', width: w, height: h, transform: `translateZ(${d / 2}px)`, bg: `${color}ee` },
-    { name: 'back', width: w, height: h, transform: `rotateY(180deg) translateZ(${d / 2}px)`, bg: `${color}bb` },
+    { name: 'front', width: w, height: h, transform: `translateZ(${d / 2}px)`, bg: `${baseColor}ee` },
+    { name: 'back', width: w, height: h, transform: `rotateY(180deg) translateZ(${d / 2}px)`, bg: `${baseColor}bb` },
     { name: 'right', width: d, height: h, transform: `rotateY(90deg) translateZ(${w / 2}px)`, bg: `${color}cc` },
     { name: 'left', width: d, height: h, transform: `rotateY(-90deg) translateZ(${w / 2}px)`, bg: `${color}dd` },
     { name: 'top', width: w, height: d, transform: `rotateX(90deg) translateZ(${h / 2}px)`, bg: `${color}ff` },
@@ -20,7 +21,7 @@ function Box3D({ w, h, d, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, on
 
   return (
     <div
-      className={`absolute cursor-pointer transition-all duration-300 ${active ? 'scale-110 drop-shadow-[0_0_20px_rgba(34,197,94,0.6)]' : 'hover:scale-105'}`}
+      className={`absolute cursor-pointer transition-all duration-300 ${active ? 'scale-110 drop-shadow-[0_0_20px_rgba(34,197,94,0.6)]' : 'hover:scale-105'} ${defected ? 'animate-pulse drop-shadow-[0_0_15px_rgba(239,68,68,0.8)]' : ''}`}
       style={{
         width: w,
         height: h,
@@ -65,10 +66,11 @@ function Box3D({ w, h, d, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, on
 }
 
 // Sloped Dome Front Component (Faceted Look)
-function Dome3D({ w, h, d, color, x, y, z, rx, ry, rz, onClick, active, label }) {
+function Dome3D({ w, h, d, color, x, y, z, rx, ry, rz, onClick, active, label, defected = false }) {
+  const baseColor = defected ? '#ef4444' : color;
   return (
     <div
-      className={`absolute cursor-pointer transition-all duration-300 ${active ? 'scale-110 drop-shadow-[0_0_20px_rgba(6,182,212,0.6)]' : 'hover:scale-105'}`}
+      className={`absolute cursor-pointer transition-all duration-300 ${active ? 'scale-110 drop-shadow-[0_0_20px_rgba(6,182,212,0.6)]' : 'hover:scale-105'} ${defected ? 'animate-pulse drop-shadow-[0_0_15px_rgba(239,68,68,0.8)]' : ''}`}
       style={{
         width: w, height: h,
         transformStyle: 'preserve-3d',
@@ -84,10 +86,10 @@ function Dome3D({ w, h, d, color, x, y, z, rx, ry, rz, onClick, active, label })
          </div>
       </div>
       {/* Top face */}
-      <div className="absolute border border-black/20" style={{ width: w, height: d, backgroundColor: `${color}dd`, transform: `rotateX(90deg) translateZ(${h/2}px) translateY(-10px)` }} />
+      <div className="absolute border border-black/20" style={{ width: w, height: d, backgroundColor: `${baseColor}dd`, transform: `rotateX(90deg) translateZ(${h/2}px) translateY(-10px)` }} />
       {/* Side slants */}
-      <div className="absolute border border-black/20" style={{ width: d, height: h, backgroundColor: `${color}cc`, transform: `rotateY(90deg) translateZ(${w/2}px) rotateX(-10deg)` }} />
-      <div className="absolute border border-black/20" style={{ width: d, height: h, backgroundColor: `${color}cc`, transform: `rotateY(-90deg) translateZ(${w/2}px) rotateX(-10deg)` }} />
+      <div className="absolute border border-black/20" style={{ width: d, height: h, backgroundColor: `${baseColor}cc`, transform: `rotateY(90deg) translateZ(${w/2}px) rotateX(-10deg)` }} />
+      <div className="absolute border border-black/20" style={{ width: d, height: h, backgroundColor: `${baseColor}cc`, transform: `rotateY(-90deg) translateZ(${w/2}px) rotateX(-10deg)` }} />
       
       {active && label && (
         <div className="absolute text-white text-[10px] font-bold bg-cyan-500/80 px-2 py-0.5 rounded border border-cyan-400 whitespace-nowrap pointer-events-none" style={{ transform: `translate3d(0, -${h/2 + 20}px, 0)` }}>
@@ -99,7 +101,7 @@ function Dome3D({ w, h, d, color, x, y, z, rx, ry, rz, onClick, active, label })
 }
 
 // 6-Wheel Configuration Helper
-function Wheels({ chassisW, chassisH, chassisD, color, onWheelClick, activePart }) {
+function Wheels({ chassisW, chassisH, chassisD, color, onWheelClick, activePart, defected = false }) {
   const wheelW = 30;
   const wheelH = 40;
   const wheelD = 40;
@@ -127,6 +129,7 @@ function Wheels({ chassisW, chassisH, chassisD, color, onWheelClick, activePart 
           rx={0} ry={0} rz={0}
           onClick={onWheelClick}
           active={activePart === 'motor'}
+          defected={defected}
           label={i === 0 ? "Motor Drive" : null}
         />
       ))}
@@ -135,10 +138,10 @@ function Wheels({ chassisW, chassisH, chassisD, color, onWheelClick, activePart 
 }
 
 // Solar Panel Component
-function SolarPanel({ x, y, z, rx, ry, rz, onClick, active, label }) {
+function SolarPanel({ x, y, z, rx, ry, rz, onClick, active, label, defected = false }) {
   return (
     <div
-      className={`absolute cursor-pointer transition-all duration-300 ${active ? 'scale-110 drop-shadow-[0_0_20px_rgba(245,158,11,0.6)]' : 'hover:scale-105'}`}
+      className={`absolute cursor-pointer transition-all duration-300 ${active ? 'scale-110 drop-shadow-[0_0_20px_rgba(245,158,11,0.6)]' : 'hover:scale-105'} ${defected ? 'animate-pulse drop-shadow-[0_0_15px_rgba(239,68,68,0.8)]' : ''}`}
       style={{
         width: 100, height: 4, transformStyle: 'preserve-3d',
         transform: `translate3d(calc(${x}px - 50%), calc(${y}px - 50%), ${z}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`,
@@ -158,10 +161,11 @@ function SolarPanel({ x, y, z, rx, ry, rz, onClick, active, label }) {
 }
 
 // GPS Dish Component
-function RadarDish({ x, y, z, onClick, active }) {
+function RadarDish({ x, y, z, onClick, active, defected = false }) {
+  const baseColor = defected ? '#ef4444' : '#e2e8f0'; // slate-200 default
   return (
     <div
-      className={`absolute cursor-pointer transition-all duration-300 ${active ? 'scale-110 drop-shadow-[0_0_20px_rgba(139,92,246,0.6)]' : 'hover:scale-105'}`}
+      className={`absolute cursor-pointer transition-all duration-300 ${active ? 'scale-110 drop-shadow-[0_0_20px_rgba(139,92,246,0.6)]' : 'hover:scale-105'} ${defected ? 'animate-pulse drop-shadow-[0_0_15px_rgba(239,68,68,0.8)]' : ''}`}
       style={{
         width: 40, height: 40, transformStyle: 'preserve-3d',
         transform: `translate3d(calc(${x}px - 50%), calc(${y}px - 50%), ${z}px)`,
@@ -171,14 +175,14 @@ function RadarDish({ x, y, z, onClick, active }) {
       {/* Base stem */}
       <div className="absolute w-2 h-12 bg-slate-400" style={{ transform: 'translate3d(19px, -6px, 0) rotateX(90deg)' }} />
       {/* Dish */}
-      <div className="absolute w-12 h-12 rounded-full bg-slate-200 border-2 border-slate-300 shadow-inner flex items-center justify-center" style={{ transform: 'translate3d(-4px, -18px, 0) rotateX(60deg)' }}>
-        <div className="w-2 h-2 rounded-full bg-slate-600 shadow-[0_0_10px_rgba(0,0,0,0.5)]" />
+      <div className="absolute w-12 h-12 rounded-full border-2 border-slate-300 shadow-inner flex items-center justify-center" style={{ backgroundColor: baseColor, transform: 'translate3d(-4px, -18px, 0) rotateX(60deg)' }}>
+        <div className="w-2 h-2 rounded-full shadow-[0_0_10px_rgba(0,0,0,0.5)]" style={{ backgroundColor: defected ? '#7f1d1d' : '#475569' }} />
       </div>
     </div>
   );
 }
 
-export default function Rover3DModel({ t }) {
+export default function Rover3DModel({ t, defectedParts = [], batteryLevel = 100, hideHeader = false }) {
   const [rotateX, setRotateX] = useState(-15);
   const [rotateY, setRotateY] = useState(45);
   const [isDragging, setIsDragging] = useState(false);
@@ -250,7 +254,8 @@ export default function Rover3DModel({ t }) {
     let animId;
     const update = () => {
       setRotateY(prev => {
-        const next = (prev + 0.3) % 360;
+        const speed = batteryLevel < 20 ? 0.1 : 0.3; // Rotate slower if low battery
+        const next = (prev + speed) % 360;
         currentRotate.current.y = next;
         return next;
       });
@@ -263,35 +268,37 @@ export default function Rover3DModel({ t }) {
   const activeComp = activePart ? componentsList[activePart] : null;
 
   return (
-    <section className="py-24 relative px-4 sm:px-6 lg:px-8 bg-[#030712] overflow-hidden min-h-screen flex flex-col items-center">
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(34,197,94,0.05)_0%,transparent_70%)]" />
+    <section className={`relative px-4 sm:px-6 lg:px-8 bg-[#030712] overflow-hidden flex flex-col items-center ${hideHeader ? 'py-8' : 'py-24 min-h-screen'}`}>
+      <div className={`absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(34,197,94,0.05)_0%,transparent_70%)] ${batteryLevel < 20 ? 'opacity-30' : 'opacity-100'}`} />
       
       {/* Header */}
-      <div className="text-center z-10 mb-8 w-full flex flex-col items-center">
-        <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#22C55E]/30 bg-[#22C55E]/10 text-[#22C55E] text-xs font-semibold tracking-wider uppercase mb-4">
-          {t?.technology?.digitalTwinTechnology || 'Interactive Digital Twin'}
-        </span>
-        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#F9FAFB]">
-          {t?.technology?.systemArchitecture || '360° Rover Architecture'}
-        </h2>
-        <p className="text-[#9CA3AF] mt-4 max-w-xl text-center text-sm">
-          {t?.technology?.exploreSpecs || 'Drag to rotate the 3D model. Click any highlighted component to inspect its hardware specifications and role in the system.'}
-        </p>
-        <button
-          onClick={() => setAutoRotate(!autoRotate)}
-          className={`mt-4 px-3 py-1.5 rounded-md text-xs font-medium border transition-all duration-300 flex items-center gap-1.5 mx-auto ${
-            autoRotate
-              ? 'bg-[#22C55E]/10 border-[#22C55E]/30 text-[#22C55E]'
-              : 'bg-white/5 border-white/10 text-[#9CA3AF] hover:bg-white/10'
-          }`}
-        >
-          <FiRefreshCw className={`w-3.5 h-3.5 ${autoRotate ? 'animate-spin' : ''}`} style={{ animationDuration: '4s' }} />
-          {autoRotate ? t?.dashboard?.autoRotating || 'Auto Rotating' : t?.dashboard?.rotatePaused || 'Rotate Paused'}
-        </button>
-      </div>
+      {!hideHeader && (
+        <div className="text-center z-10 mb-8 w-full flex flex-col items-center">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#22C55E]/30 bg-[#22C55E]/10 text-[#22C55E] text-xs font-semibold tracking-wider uppercase mb-4">
+            {t?.technology?.digitalTwinTechnology || 'Interactive Digital Twin'}
+          </span>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#F9FAFB]">
+            {t?.technology?.systemArchitecture || '360° Rover Architecture'}
+          </h2>
+          <p className="text-[#9CA3AF] mt-4 max-w-xl text-center text-sm">
+            {t?.technology?.exploreSpecs || 'Drag to rotate the 3D model. Click any highlighted component to inspect its hardware specifications and role in the system.'}
+          </p>
+          <button
+            onClick={() => setAutoRotate(!autoRotate)}
+            className={`mt-4 px-3 py-1.5 rounded-md text-xs font-medium border transition-all duration-300 flex items-center gap-1.5 mx-auto ${
+              autoRotate
+                ? 'bg-[#22C55E]/10 border-[#22C55E]/30 text-[#22C55E]'
+                : 'bg-white/5 border-white/10 text-[#9CA3AF] hover:bg-white/10'
+            }`}
+          >
+            <FiRefreshCw className={`w-3.5 h-3.5 ${autoRotate ? 'animate-spin' : ''}`} style={{ animationDuration: '4s' }} />
+            {autoRotate ? t?.dashboard?.autoRotating || 'Auto Rotating' : t?.dashboard?.rotatePaused || 'Rotate Paused'}
+          </button>
+        </div>
+      )}
 
       {/* Main 3D Canvas Area */}
-      <div className="relative w-full max-w-5xl h-[600px] flex items-center justify-center">
+      <div className={`relative w-full max-w-5xl ${hideHeader ? 'h-[400px]' : 'h-[600px]'} flex items-center justify-center transition-opacity duration-1000 ${batteryLevel < 20 ? 'opacity-70' : 'opacity-100'}`}>
         
         {/* The 3D Scene */}
         <div
@@ -330,6 +337,7 @@ export default function Rover3DModel({ t }) {
               color="#334155" // Slate-700
               onClick={() => setActivePart('rpi')}
               active={activePart === 'rpi'}
+              defected={defectedParts.includes('rpi')}
               label="AI Core"
             />
 
@@ -341,6 +349,7 @@ export default function Rover3DModel({ t }) {
               rx={0} ry={0} rz={0}
               onClick={() => setActivePart('camera')}
               active={activePart === 'camera'}
+              defected={defectedParts.includes('camera')}
               label="Vision System"
             />
 
@@ -351,6 +360,7 @@ export default function Rover3DModel({ t }) {
               y={-50} z={0} // Sitting on top
               onClick={() => setActivePart('esp32')}
               active={activePart === 'esp32'}
+              defected={defectedParts.includes('esp32')}
               label="Edge Node"
             />
 
@@ -361,6 +371,7 @@ export default function Rover3DModel({ t }) {
               y={-15} z={-130} // Sticking out the back
               onClick={() => setActivePart('battery')}
               active={activePart === 'battery'}
+              defected={defectedParts.includes('battery')}
               label="Power Pack"
             />
 
@@ -370,6 +381,7 @@ export default function Rover3DModel({ t }) {
               color="#020617" // Slate-950 (dark rubber)
               onWheelClick={() => setActivePart('motor')}
               activePart={activePart}
+              defected={defectedParts.includes('motor')}
             />
 
             {/* 6. GPS Radar Dish */}
@@ -377,6 +389,7 @@ export default function Rover3DModel({ t }) {
               x={0} y={-80} z={30}
               onClick={() => setActivePart('gps')}
               active={activePart === 'gps'}
+              defected={defectedParts.includes('gps')}
             />
 
             {/* 7. Solar Panel */}
@@ -385,6 +398,7 @@ export default function Rover3DModel({ t }) {
               rx={15} ry={0} rz={0} // Angled backwards
               onClick={() => setActivePart('battery')}
               active={activePart === 'battery'}
+              defected={defectedParts.includes('solar')}
             />
 
             {/* 8. Underbelly Sensors & Sprayer */}
@@ -395,6 +409,7 @@ export default function Rover3DModel({ t }) {
               y={55} z={60}
               onClick={() => setActivePart('sensors')}
               active={activePart === 'sensors'}
+              defected={defectedParts.includes('sensors')}
             />
             {/* Sprayer Nozzle */}
             <Box3D 
@@ -403,6 +418,7 @@ export default function Rover3DModel({ t }) {
               y={45} z={-80}
               onClick={() => setActivePart('sprayer')}
               active={activePart === 'sprayer'}
+              defected={defectedParts.includes('sprayer')}
             />
 
           </div>

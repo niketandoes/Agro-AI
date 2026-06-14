@@ -28,6 +28,7 @@ export default function Navbar() {
     { name: 'Home', path: '/' },
     { name: 'Technology', path: '/technology' },
     { name: 'Dashboard', path: '/dashboard' },
+    { name: 'Rover', path: '/rover' },
     { name: 'AI Plant Doctor', path: '/disease-detection' }
   ];
 

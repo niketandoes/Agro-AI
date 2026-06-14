@@ -3,6 +3,7 @@ import Home from './pages/Home';
 import Technology from './pages/Technology';
 import Dashboard from './pages/Dashboard';
 import DiseaseDetection from './pages/DiseaseDetection';
+import Rover from './pages/Rover';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 
@@ -17,6 +18,7 @@ function App() {
             <Route path="/technology" element={<Technology />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/disease-detection" element={<DiseaseDetection />} />
+            <Route path="/rover" element={<Rover />} />
           </Routes>
         </div>
         <Footer />
