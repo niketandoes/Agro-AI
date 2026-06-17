@@ -9,6 +9,8 @@ import {
 import { HiOutlineSparkles, HiOutlineCpuChip } from 'react-icons/hi2';
 import { Link } from 'react-router-dom';
 import translations from '../locales';
+import { jsPDF } from 'jspdf';
+
 
 /* ─── Glowing Particles Overlay ─── */
 function GlowingParticles() {
@@ -817,6 +819,11 @@ export default function DiseaseDetection() {
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   
+  // Real API integration states
+  const [apiData, setApiData] = useState(null);
+  const [apiError, setApiError] = useState(null);
+  const [isFetching, setIsFetching] = useState(false);
+
   // Simulation config
   const [simulationMode, setSimulationMode] = useState('diseased'); // 'diseased' or 'healthy'
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -839,26 +846,97 @@ export default function DiseaseDetection() {
     };
   }, [language]);
 
-  // Handle local mock selection for demo
-  const handleLoadSample = (mode) => {
-    setSimulationMode(mode);
+  // Image analysis API caller
+  const triggerAnalysis = async (file, mockClass = null) => {
     setIsAnalyzing(true);
     setAnalysisProgress(0);
     setAnalysisStepIndex(0);
     setShowReport(false);
-    
-    // Generate slight variances in diagnostic scores for realistic feel
+    setIsFetching(true);
+    setApiData(null);
+    setApiError(null);
+
+    const formData = new FormData();
+    if (mockClass) {
+      formData.append('mock_class', mockClass);
+    } else if (file) {
+      formData.append('image', file);
+    }
+
+    try {
+      const res = await fetch('http://127.0.0.1:5000/api/predict-disease', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({ error: 'Server down or network error.' }));
+        throw new Error(errData.error || `HTTP error ${res.status}`);
+      }
+
+      const data = await res.json();
+      if (!data.success) {
+        throw new Error(data.error || 'Server classification unsuccessful.');
+      }
+
+      setApiData(data);
+      // Determine simulation mode based on raw predicted class name
+      if (data.prediction.disease_class.toLowerCase().includes('healthy')) {
+        setSimulationMode('healthy');
+      } else {
+        setSimulationMode('diseased');
+      }
+    } catch (err) {
+      console.error("Pathology analysis failed:", err);
+      setApiError(err.message || "Unable to contact the diagnostics server.");
+    } finally {
+      setIsFetching(false);
+    }
+  };
+
+  // Helper function to read file as base64 for PDF generation
+  const getBase64FromFile = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = (error) => reject(error);
+      reader.readAsDataURL(file);
+    });
+  };
+
+  // Helper function to fetch external image as base64 for PDF generation
+  const getBase64Image = (url) => {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'Anonymous';
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        resolve(canvas.toDataURL('image/jpeg'));
+      };
+      img.onerror = (error) => reject(error);
+      img.src = url;
+    });
+  };
+
+  // Handle local mock selection for demo
+  const handleLoadSample = (mode) => {
+    setSimulationMode(mode);
     setDiagnostics({
       focus: Math.floor(Math.random() * 10) + 88,
       lighting: Math.floor(Math.random() * 12) + 85,
       visibility: Math.floor(Math.random() * 8) + 90
     });
 
-    // Mock preview image
     if (mode === 'diseased') {
-      setPreviewUrl('https://images.unsplash.com/photo-1592417817098-8f3d6eb19675?auto=format&fit=crop&w=600&q=80'); // Tomato early blight mock
+      setPreviewUrl('https://images.unsplash.com/photo-1592417817098-8f3d6eb19675?auto=format&fit=crop&w=600&q=80');
+      triggerAnalysis(null, 'Tomato_Early_blight');
     } else {
-      setPreviewUrl('https://images.unsplash.com/photo-1598902108854-10e335adac99?auto=format&fit=crop&w=600&q=80'); // Healthy green leaf
+      setPreviewUrl('https://images.unsplash.com/photo-1598902108854-10e335adac99?auto=format&fit=crop&w=600&q=80');
+      triggerAnalysis(null, 'Tomato_healthy');
     }
   };
 
@@ -869,18 +947,12 @@ export default function DiseaseDetection() {
       setSelectedFile(file);
       const url = URL.createObjectURL(file);
       setPreviewUrl(url);
-      
-      // Start analyzing
-      setIsAnalyzing(true);
-      setAnalysisProgress(0);
-      setAnalysisStepIndex(0);
-      setShowReport(false);
-      
       setDiagnostics({
         focus: Math.floor(Math.random() * 10) + 88,
         lighting: Math.floor(Math.random() * 12) + 85,
         visibility: Math.floor(Math.random() * 8) + 90
       });
+      triggerAnalysis(file);
     }
   };
 
@@ -893,11 +965,12 @@ export default function DiseaseDetection() {
       setSelectedFile(file);
       const url = URL.createObjectURL(file);
       setPreviewUrl(url);
-      
-      setIsAnalyzing(true);
-      setAnalysisProgress(0);
-      setAnalysisStepIndex(0);
-      setShowReport(false);
+      setDiagnostics({
+        focus: Math.floor(Math.random() * 10) + 88,
+        lighting: Math.floor(Math.random() * 12) + 85,
+        visibility: Math.floor(Math.random() * 8) + 90
+      });
+      triggerAnalysis(file);
     }
   };
 
@@ -916,6 +989,19 @@ export default function DiseaseDetection() {
 
     const interval = setInterval(() => {
       setAnalysisProgress((prev) => {
+        // Hold progress at 98% if we are still waiting for the API to resolve
+        if (prev >= 98 && isFetching) {
+          return 98;
+        }
+
+        // If there was an error in API, stop analyzing and show alert
+        if (prev >= 98 && apiError) {
+          clearInterval(interval);
+          setIsAnalyzing(false);
+          setShowReport(false);
+          return 98;
+        }
+
         const next = prev + 2;
         
         // Map progress range to pipeline steps indices
@@ -933,7 +1019,235 @@ export default function DiseaseDetection() {
     }, 70); // Full process takes about 3.5 seconds
 
     return () => clearInterval(interval);
-  }, [isAnalyzing]);
+  }, [isAnalyzing, isFetching, apiError]);
+
+  // jsPDF report generator
+  const generatePDFReport = async () => {
+    if (!apiData) return;
+    try {
+      const doc = new jsPDF({
+        orientation: 'p',
+        unit: 'mm',
+        format: 'a4'
+      });
+
+      const { prediction, report } = apiData;
+
+      // Color Palette matching the futuristic green theme
+      const primaryColor = [34, 197, 94];   // #22C55E
+      const textColor = [31, 41, 55];       // #1F2937
+      const grayColor = [156, 163, 175];    // #9CA3AF
+
+      // Helper to draw a section header
+      const drawSectionHeader = (title, y) => {
+        doc.setFillColor(...primaryColor);
+        doc.rect(15, y, 4, 6, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(14);
+        doc.setTextColor(31, 41, 55);
+        doc.text(title, 22, y + 5);
+        
+        doc.setDrawColor(243, 244, 246);
+        doc.line(15, y + 8, 195, y + 8);
+      };
+
+      // PAGE 1: HEADER & DIAGNOSTICS REPORT & IMAGE
+      
+      // Top header banner
+      doc.setFillColor(3, 7, 18); // Dark background #030712
+      doc.rect(0, 0, 210, 40, 'F');
+      
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(22);
+      doc.text("AGRO AI PATHOLOGY LABS", 15, 18);
+      
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.setTextColor(...primaryColor);
+      doc.text("NEURAL CROP HEALTH DIAGNOSTIC SYSTEMS", 15, 25);
+      
+      doc.setTextColor(156, 163, 175);
+      doc.setFontSize(8);
+      doc.text(`Generated: ${new Date().toLocaleString()}`, 150, 18);
+      doc.text("System ID: ENetB0-V1-Local", 150, 23);
+
+      // Section 1: Summary Info
+      let y = 50;
+      drawSectionHeader("Neural Analysis Summary", y);
+      
+      y += 15;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(55, 65, 81);
+      
+      // Left Column details
+      doc.text(`Target Host Crop:`, 15, y);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`${report.crop}`, 55, y);
+      
+      y += 8;
+      doc.setFont('helvetica', 'bold');
+      doc.text(`Diagnosed Pathology:`, 15, y);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(report.severity === 'None' ? 34 : 220, report.severity === 'None' ? 197 : 38, report.severity === 'None' ? 94 : 38);
+      doc.text(`${prediction.disease}`, 55, y);
+      doc.setTextColor(55, 65, 81);
+      
+      y += 8;
+      doc.setFont('helvetica', 'bold');
+      doc.text(`Model Confidence:`, 15, y);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`${prediction.confidence.toFixed(2)}%`, 55, y);
+      
+      // Right Column details (x = 110)
+      let ry = y - 16;
+      doc.setFont('helvetica', 'bold');
+      doc.text(`Severity Level:`, 110, ry);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`${report.severity}`, 145, ry);
+      
+      ry += 8;
+      doc.setFont('helvetica', 'bold');
+      doc.text(`Spreading Risk:`, 110, ry);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`${report.spread_risk}`, 145, ry);
+      
+      ry += 8;
+      doc.setFont('helvetica', 'bold');
+      doc.text(`Progression Stage:`, 110, ry);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`${report.disease_stage}`, 145, ry);
+
+      y += 12;
+      drawSectionHeader("Diagnosed Leaf Specimen", y);
+      
+      y += 15;
+      
+      // Try to load leaf image
+      let imgAdded = false;
+      if (selectedFile) {
+        try {
+          const base64 = await getBase64FromFile(selectedFile);
+          doc.addImage(base64, 'JPEG', 15, y, 70, 70);
+          imgAdded = true;
+        } catch (err) {
+          console.error("Error drawing uploaded image to PDF:", err);
+        }
+      } else if (previewUrl) {
+        try {
+          const base64 = await getBase64Image(previewUrl);
+          doc.addImage(base64, 'JPEG', 15, y, 70, 70);
+          imgAdded = true;
+        } catch (err) {
+          console.error("Error drawing sample image to PDF:", err);
+        }
+      }
+      
+      // Description side panel (next to image)
+      const descX = imgAdded ? 95 : 15;
+      const descW = imgAdded ? 100 : 180;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(31, 41, 55);
+      doc.text("What This Condition Means:", descX, y + 4);
+      
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(75, 85, 99);
+      const splitDesc = doc.splitTextToSize(report.description, descW);
+      doc.text(splitDesc, descX, y + 12);
+      
+      // Projected yield loss alert
+      doc.setFillColor(254, 243, 199); // #FEF3C7
+      doc.rect(descX, y + 45, descW, 15, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(180, 83, 9);
+      doc.text(`Projected Crop Yield Impact: ${report.yield_loss}`, descX + 5, y + 54);
+
+      // Page Footer
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(...grayColor);
+      doc.text("Page 1 of 2 - Agro AI Automated Pathology Diagnosis System", 15, 285);
+      
+      // PAGE 2: DIAGNOSTICS DETAILS & INTERVENTIONS
+      doc.addPage();
+      
+      // Top narrow banner
+      doc.setFillColor(3, 7, 18);
+      doc.rect(0, 0, 210, 15, 'F');
+      
+      y = 25;
+      drawSectionHeader("Foliar Pathology Symptoms", y);
+      
+      y += 14;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.setTextColor(55, 65, 81);
+      report.symptoms.forEach((symp) => {
+        doc.text(`• ${symp}`, 20, y);
+        y += 6;
+      });
+      
+      y += 8;
+      const treatmentHeader = report.severity === 'None' ? "Health Maintenance Recommendations" : "AI Precision Treatment Plan";
+      drawSectionHeader(treatmentHeader, y);
+      
+      y += 14;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.setTextColor(55, 65, 81);
+      report.treatment_steps.forEach((step, idx) => {
+        const stepNum = `Step ${idx + 1}: `;
+        doc.setFont('helvetica', 'bold');
+        doc.text(stepNum, 20, y);
+        doc.setFont('helvetica', 'normal');
+        const offset = doc.getTextWidth(stepNum);
+        doc.text(step, 20 + offset, y);
+        y += 7;
+      });
+      
+      y += 8;
+      drawSectionHeader("Long-Term Prevention Strategy", y);
+      
+      y += 14;
+      report.prevention_steps.forEach((prev, idx) => {
+        doc.setFont('helvetica', 'bold');
+        const prevPrefix = `Rule ${idx + 1}: `;
+        doc.text(prevPrefix, 20, y);
+        doc.setFont('helvetica', 'normal');
+        const offset = doc.getTextWidth(prevPrefix);
+        doc.text(prev, 20 + offset, y);
+        y += 7;
+      });
+      
+      if (report.severity !== 'None') {
+        y += 8;
+        drawSectionHeader("Intervention Recovery Timeline", y);
+        
+        y += 14;
+        report.recovery_timeline.forEach((rec) => {
+          doc.text(`• ${rec}`, 20, y);
+          y += 6;
+        });
+      }
+
+      // Page Footer
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(...grayColor);
+      doc.text("Page 2 of 2 - Agro AI Automated Pathology Diagnosis System", 15, 285);
+      
+      const docName = `agro_ai_report_${report.crop.replace(/\s+/g, '_').toLowerCase()}_${prediction.disease.replace(/\s+/g, '_').toLowerCase()}.pdf`;
+      doc.save(docName);
+      triggerExportAlert("PDF Health Report downloaded successfully!");
+    } catch (err) {
+      console.error("PDF generation failed:", err);
+      triggerExportAlert("Failed to generate PDF Health Report.");
+    }
+  };
 
   // Mock export action alerts
   const [exportMessage, setExportMessage] = useState(null);
@@ -1268,406 +1582,447 @@ export default function DiseaseDetection() {
             DIAGNOSIS REPORT CONTAINER (SECTIONS 4-15)
             ═══════════════════════════════════════════════════════════════ */}
         {showReport && (
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-8"
-          >
-            {/* Primary Report Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              
-              {/* SECTION 4 — DIAGNOSIS SUMMARY */}
-              <div className="lg:col-span-8">
-                <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl h-full flex flex-col justify-between">
-                  <div>
-                    <div className="flex justify-between items-start mb-6 border-b border-white/5 pb-4">
-                      <div>
-                        <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.registryLabel || 'AI Plant Doctor Registry'}</span>
-                        <h2 className="text-2xl font-black text-[#F9FAFB] tracking-wide">{activeTrans.reportTitle}</h2>
-                      </div>
-                      <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
-                        simulationMode === 'diseased'
-                          ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
-                          : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                      }`}>
-                        {simulationMode === 'diseased' ? activeTrans.pathologyFlagged : activeTrans.healthyBaseline}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                      <div className="space-y-4">
-                        <div className="p-3.5 rounded-xl border border-white/[0.04] bg-white/[0.01]">
-                          <span className="text-[10px] text-[#9CA3AF] block font-mono uppercase tracking-wider">{activeTrans.plantLabel}</span>
-                          <span className="text-sm font-bold text-[#F9FAFB] mt-1.5 block">{activeTrans.plantVal}</span>
-                        </div>
-                        <div className="p-3.5 rounded-xl border border-white/[0.04] bg-white/[0.01]">
-                          <span className="text-[10px] text-[#9CA3AF] block font-mono uppercase tracking-wider">{activeTrans.diseaseLabel}</span>
-                          <span className={`text-sm font-bold mt-1.5 block ${simulationMode === 'diseased' ? 'text-red-400' : 'text-green-400'}`}>
-                            {simulationMode === 'diseased' ? activeTrans.diseaseVal : activeTrans.diseaseValH}
-                          </span>
-                        </div>
-                        <div className="p-3.5 rounded-xl border border-white/[0.04] bg-white/[0.01]">
-                          <span className="text-[10px] text-[#9CA3AF] block font-mono uppercase tracking-wider">{activeTrans.confidenceLabel}</span>
-                          <span className="text-sm font-bold text-[#F9FAFB] mt-1.5 block">
-                            {simulationMode === 'diseased' ? '96.8%' : '98.5%'}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="space-y-4">
-                        <div className="p-3.5 rounded-xl border border-white/[0.04] bg-white/[0.01]">
-                          <span className="text-[10px] text-[#9CA3AF] block font-mono uppercase tracking-wider">{activeTrans.severityLabel}</span>
-                          <span className={`text-sm font-bold mt-1.5 block ${simulationMode === 'diseased' ? 'text-amber-400 animate-pulse' : 'text-green-400'}`}>
-                            {simulationMode === 'diseased' ? activeTrans.severityVal : activeTrans.severityValH}
-                          </span>
-                        </div>
-                        <div className="p-3.5 rounded-xl border border-white/[0.04] bg-white/[0.01]">
-                          <span className="text-[10px] text-[#9CA3AF] block font-mono uppercase tracking-wider">{activeTrans.riskLabel}</span>
-                          <span className={`text-sm font-bold mt-1.5 block ${simulationMode === 'diseased' ? 'text-amber-400' : 'text-green-400'}`}>
-                            {simulationMode === 'diseased' ? activeTrans.riskVal : activeTrans.riskValH}
-                          </span>
-                        </div>
-                        <div className="p-3.5 rounded-xl border border-white/[0.04] bg-white/[0.01]">
-                          <span className="text-[10px] text-[#9CA3AF] block font-mono uppercase tracking-wider">{activeTrans.progressionLabel}</span>
-                          <span className="text-sm font-bold text-[#F9FAFB] mt-1.5 block">
-                            {simulationMode === 'diseased' ? activeTrans.progressionVal : activeTrans.progressionValH}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* SECTION 6 — LAYMAN EXPLANATION */}
-                  <div className="mt-6 p-4 rounded-xl border border-white/5 bg-white/[0.02]">
-                    <h3 className="text-xs font-mono font-bold text-[#9CA3AF] uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                      <FiInfo className="text-[#22C55E]" /> {activeTrans.meansTitle}
-                    </h3>
-                    <p className="text-xs text-[#9CA3AF] leading-relaxed">
-                      {simulationMode === 'diseased' ? activeTrans.meansVal : activeTrans.meansValH}
-                    </p>
-                  </div>
-                </div>
+          apiData && apiData.prediction.confidence < 60 ? (
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="w-full rounded-2xl border border-red-500/20 bg-red-500/5 p-8 text-center max-w-2xl mx-auto shadow-2xl backdrop-blur-xl mb-12"
+            >
+              <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center mx-auto mb-4 border border-red-500/20">
+                <FiAlertTriangle className="text-red-400 text-3xl animate-bounce" />
               </div>
-
-              {/* SECTIONS 8 & 10 — SEVERITY GAUGE & WEATHER */}
-              <div className="lg:col-span-4 space-y-8">
+              <h3 className="text-xl font-bold text-red-400 mb-2">Low Confidence Prediction</h3>
+              <p className="text-sm text-[#9CA3AF] leading-relaxed mb-6">
+                Please upload a clearer image or capture the affected leaf directly. Ensure stable lighting and center the leaf inside the frame to allow accurate diagnostics.
+              </p>
+              <div className="text-xs text-[#9CA3AF] font-mono bg-[#030712]/50 p-3 rounded-lg inline-block border border-white/5">
+                Model confidence: {apiData.prediction.confidence}% (Required: 60%+)
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="space-y-8"
+            >
+              {/* Primary Report Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 
-                {/* Severity Circular Meter */}
-                <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl flex flex-col items-center justify-between">
-                  <div className="w-full text-left mb-2">
-                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.metricsDial || 'Metrics Dial'}</span>
-                    <h3 className="text-base font-bold text-[#F9FAFB]">{activeTrans.severityMeterTitle}</h3>
-                  </div>
-
-                  {/* Circular SVG Gauge */}
-                  <div className="relative w-40 h-40 flex items-center justify-center my-3">
-                    <svg className="w-full h-full transform -rotate-90">
-                      {/* Background circle */}
-                      <circle
-                        cx="80"
-                        cy="80"
-                        r="60"
-                        fill="none"
-                        stroke="rgba(255, 255, 255, 0.04)"
-                        strokeWidth="8"
-                      />
-                      {/* Animated foreground dial */}
-                      <motion.circle
-                        cx="80"
-                        cy="80"
-                        r="60"
-                        fill="none"
-                        stroke={simulationMode === 'diseased' ? '#f59e0b' : '#22c55e'}
-                        strokeWidth="8"
-                        strokeDasharray="377"
-                        initial={{ strokeDashoffset: 377 }}
-                        animate={{
-                          strokeDashoffset: 377 - (377 * (simulationMode === 'diseased' ? 45 : 100)) / 100
-                        }}
-                        transition={{ duration: 1.2, ease: 'easeOut' }}
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    {/* Inner dial text */}
-                    <div className="absolute text-center">
-                      <span className="text-2xl font-black text-[#F9FAFB] tracking-tight">
-                        {simulationMode === 'diseased' ? '45%' : '98%'}
-                      </span>
-                      <span className="text-[10px] text-[#9CA3AF] block font-mono uppercase mt-0.5">
-                        {simulationMode === 'diseased' ? activeTrans.moderate : activeTrans.optimal}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="w-full space-y-2 pt-3 border-t border-white/5 text-xs">
-                    <div className="flex justify-between">
-                      <span className="text-[#9CA3AF]">{activeTrans.yieldLoss}:</span>
-                      <span className={`font-semibold ${simulationMode === 'diseased' ? 'text-red-400' : 'text-green-400'}`}>
-                        {simulationMode === 'diseased' ? '12%' : '0%'}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#9CA3AF]">{activeTrans.successRate}:</span>
-                      <span className="font-semibold text-green-400">
-                        {simulationMode === 'diseased' ? '89%' : '100%'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Weather Forecast (Section 10) */}
-                <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl">
-                  <div className="mb-4">
-                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.forecastingEngine || 'Forecasting Engine'}</span>
-                    <h3 className="text-base font-bold text-[#F9FAFB]">{activeTrans.weatherTitle}</h3>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2 text-center text-xs mb-4">
-                    <div className="p-2.5 rounded-lg border border-white/5 bg-white/[0.01]">
-                      <span className="text-[#9CA3AF] block">{activeTrans.today || 'Today'}</span>
-                      <span className={`font-bold block mt-1.5 ${simulationMode === 'diseased' ? 'text-yellow-400' : 'text-green-400'}`}>
-                        {simulationMode === 'diseased' ? activeTrans.forecastToday : activeTrans.lowRisk}
-                      </span>
-                    </div>
-                    <div className="p-2.5 rounded-lg border border-white/5 bg-white/[0.01]">
-                      <span className="text-[#9CA3AF] block">{activeTrans.tomorrow || 'Tomorrow'}</span>
-                      <span className={`font-bold block mt-1.5 ${simulationMode === 'diseased' ? 'text-red-400' : 'text-green-400'}`}>
-                        {simulationMode === 'diseased' ? activeTrans.forecastTom : activeTrans.lowRisk}
-                      </span>
-                    </div>
-                    <div className="p-2.5 rounded-lg border border-white/5 bg-white/[0.01]">
-                      <span className="text-[#9CA3AF] block">{activeTrans.nextWeek || 'Next Week'}</span>
-                      <span className="text-green-400 font-bold block mt-1.5">
-                        {simulationMode === 'diseased' ? activeTrans.forecastWeek : activeTrans.lowRisk}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="p-3 rounded-lg border border-white/5 bg-white/[0.02] text-[11px] text-[#9CA3AF] flex items-start gap-2 leading-relaxed">
-                    <FiCloudRain className="text-cyan-400 text-sm mt-0.5 shrink-0 animate-bounce" />
-                    <p>{simulationMode === 'diseased' ? activeTrans.weatherDesc : activeTrans.safeClimate}</p>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-
-            {/* SECTION 7 — AI TREATMENT PLAN ROADMAP */}
-            <section className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl">
-              <div className="mb-6">
-                <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.recoveryBlueprint || 'Recovery Blueprint'}</span>
-                <h2 className="text-xl font-bold text-[#F9FAFB]">{activeTrans.treatmentTitle}</h2>
-              </div>
-
-              {/* Stepped Timeline Design */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 relative">
-                {[
-                  { step: activeTrans.step1Title, title: activeTrans.immediateCleanse, text: simulationMode === 'diseased' ? activeTrans.step1 : activeTrans.step1H },
-                  { step: activeTrans.step2Title, title: activeTrans.treatmentDose, text: simulationMode === 'diseased' ? activeTrans.step2 : activeTrans.step2H },
-                  { step: activeTrans.step3Title, title: activeTrans.irrigationSwitch, text: simulationMode === 'diseased' ? activeTrans.step3 : activeTrans.step3H },
-                  { step: activeTrans.step4Title, title: activeTrans.canopyMonitoring, text: simulationMode === 'diseased' ? activeTrans.step4 : activeTrans.step4H }
-                ].map((roadmap, index) => (
-                  <div
-                    key={index}
-                    className="p-4 rounded-xl border border-white/[0.05] bg-white/[0.01] relative hover:border-white/10 transition-all duration-300"
-                  >
-                    <span className="text-[10px] text-[#22C55E] uppercase font-mono font-bold tracking-wider block mb-1.5">
-                      {roadmap.step}
-                    </span>
-                    <h4 className="text-sm font-bold text-[#F9FAFB]">{roadmap.title}</h4>
-                    <p className="text-xs text-[#9CA3AF] mt-2 leading-relaxed">{roadmap.text}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* SECTIONS 9, 11, 13 — PREVENTION, RECOVERY & REPUTATION */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              
-              {/* Recovery Timeline (Section 11) */}
-              <div className="lg:col-span-8 space-y-8">
-                <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl">
-                  <div className="mb-6">
-                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.rehabTracking || 'Crop Rehabilitation Tracking'}</span>
-                    <h3 className="text-lg font-bold text-[#F9FAFB]">{activeTrans.recoveryTitle}</h3>
-                  </div>
-
-                  <div className="relative pl-6 space-y-5 border-l border-white/10">
-                    {[
-                      { day: activeTrans.day1Title, desc: simulationMode === 'diseased' ? activeTrans.recDay1 : activeTrans.recDay1H },
-                      { day: activeTrans.day5Title, desc: simulationMode === 'diseased' ? activeTrans.recDay5 : activeTrans.recDay5H },
-                      { day: activeTrans.day10Title, desc: simulationMode === 'diseased' ? activeTrans.recDay10 : activeTrans.recDay10H },
-                      { day: activeTrans.day15Title, desc: simulationMode === 'diseased' ? activeTrans.recDay15 : activeTrans.fruitingVolume }
-                    ].map((milestone, idx) => (
-                      <div key={idx} className="relative">
-                        <div className="absolute -left-[30px] top-1.5 w-3 h-3 rounded-full bg-[#22C55E] border-2 border-[#030712]" />
-                        <span className="text-xs font-bold text-[#22C55E] font-mono uppercase tracking-wider block">{milestone.day}</span>
-                        <p className="text-xs text-[#9CA3AF] mt-0.5 leading-relaxed">{milestone.desc}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Long-term prevention strategies */}
-                <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl">
-                  <div className="mb-5">
-                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.preventionProtocols || 'Prevention Protocols'}</span>
-                    <h3 className="text-lg font-bold text-[#F9FAFB]">{activeTrans.preventionTitle}</h3>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {[
-                      { icon: <FiWind className="text-[#22C55E]" />, title: activeTrans.improveAirflow, text: simulationMode === 'diseased' ? activeTrans.prev1 : activeTrans.prev1H },
-                      { icon: <FiCloudRain className="text-cyan-400" />, title: activeTrans.avoidOverwatering, text: simulationMode === 'diseased' ? activeTrans.prev2 : activeTrans.prev2H },
-                      { icon: <FiCalendar className="text-purple-400" />, title: activeTrans.rotateCrops, text: simulationMode === 'diseased' ? activeTrans.prev3 : activeTrans.prev3H },
-                      { icon: <FiPlus className="text-amber-400" />, title: activeTrans.cropSpacing, text: simulationMode === 'diseased' ? activeTrans.prev4 : activeTrans.prev4H }
-                    ].map((strat, i) => (
-                      <div key={i} className="p-4 rounded-xl border border-white/5 bg-white/[0.01] flex items-start gap-3.5 hover:border-white/10 transition-all duration-300">
-                        <div className="p-2 rounded-lg bg-white/5 mt-0.5 text-base">{strat.icon}</div>
-                        <div>
-                          <h4 className="text-xs font-bold text-[#F9FAFB]">{strat.title}</h4>
-                          <p className="text-[11px] text-[#9CA3AF] mt-1 leading-relaxed">{strat.text}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Similar previous cases (Section 13) */}
-              <div className="lg:col-span-4 space-y-8">
-                
-                <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl">
-                  <div className="mb-4">
-                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.agronomistTrustLogs || 'Agronomist Trust Logs'}</span>
-                    <h3 className="text-base font-bold text-[#F9FAFB]">{activeTrans.casesTitle}</h3>
-                  </div>
-
-                  <div className="space-y-3.5">
-                    <div className="p-3.5 rounded-xl border border-white/5 bg-white/[0.02]">
-                      <span className="text-[10px] text-emerald-400 font-bold font-mono block uppercase">{activeTrans.case01 || 'Case 01'}</span>
-                      <p className="text-xs text-[#F9FAFB] font-semibold mt-1">{activeTrans.caseA}</p>
-                      <span className="text-[9px] text-[#9CA3AF] block mt-1 font-mono uppercase">{activeTrans.gujaratZone || 'Zone 4 Area, Gujarat'}</span>
-                    </div>
-                    <div className="p-3.5 rounded-xl border border-white/5 bg-white/[0.02]">
-                      <span className="text-[10px] text-emerald-400 font-bold font-mono block uppercase">{activeTrans.case02 || 'Case 02'}</span>
-                      <p className="text-xs text-[#F9FAFB] font-semibold mt-1">{activeTrans.caseB}</p>
-                      <span className="text-[9px] text-[#9CA3AF] block mt-1 font-mono uppercase">{activeTrans.maharashtraZone || 'West Basin, Maharashtra'}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Exporter triggers (Section 14) */}
-                <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl space-y-3">
-                  <div className="mb-2">
-                    <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.reportManagement || 'Report Management'}</span>
-                    <h3 className="text-base font-bold text-[#F9FAFB]">{activeTrans.downloadTitle}</h3>
-                  </div>
-
-                  <button
-                    onClick={() => triggerExportAlert(activeTrans.pdfAlert || 'Mock Action: PDF Download Triggered Successfully!')}
-                    className="w-full py-2.5 rounded-xl border border-white/10 bg-white/5 text-[#F9FAFB] font-semibold text-xs transition-all duration-300 hover:bg-white/10 flex items-center justify-center gap-2"
-                  >
-                    <FiFileText className="text-[#22C55E]" />
-                    {activeTrans.btnPDF}
-                  </button>
-
-                  <button
-                    onClick={() => triggerExportAlert(activeTrans.shareAlert || 'Mock Action: Report Shared Link Copied!')}
-                    className="w-full py-2.5 rounded-xl border border-white/10 bg-white/5 text-[#F9FAFB] font-semibold text-xs transition-all duration-300 hover:bg-white/10 flex items-center justify-center gap-2"
-                  >
-                    <FiShare2 className="text-[#06B6D4]" />
-                    {activeTrans.btnShare}
-                  </button>
-
-                  <button
-                    onClick={() => triggerExportAlert(activeTrans.saveAlert || 'Mock Action: Report Saved to Farm Logs Database!')}
-                    className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#22C55E] to-[#16A34A] text-white font-semibold text-xs transition-all duration-300 hover:shadow-[0_0_20px_rgba(34,197,94,0.25)] flex items-center justify-center gap-2"
-                  >
-                    <FiHeart />
-                    {activeTrans.btnSave}
-                  </button>
-
-                  <AnimatePresence>
-                    {exportMessage && (
-                      <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="p-2.5 rounded-lg border border-cyan-500/20 bg-cyan-500/5 text-[#06B6D4] text-[11px] font-bold text-center"
-                      >
-                        {exportMessage}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-
-              </div>
-            </div>
-
-            {/* SECTION 12 — RECOMMENDED BIO-CONTROL PRODUCTS */}
-            <section className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl">
-              <div className="mb-6">
-                <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.bioDoseRecommender || 'AI Bio-Dose Recommender'}</span>
-                <h2 className="text-xl font-bold text-[#F9FAFB]">{activeTrans.productsTitle}</h2>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {[
-                  {
-                    name: simulationMode === 'diseased' ? activeTrans.prod1Name : activeTrans.prod1NameH,
-                    desc: simulationMode === 'diseased' ? activeTrans.prod1Desc : activeTrans.prod1DescH,
-                    freq: simulationMode === 'diseased' ? activeTrans.prod1Freq : activeTrans.prod1FreqH,
-                    rating: '92%',
-                    impact: activeTrans.impact1 || 'Immediate pathogen barrier'
-                  },
-                  {
-                    name: simulationMode === 'diseased' ? activeTrans.prod2Name : activeTrans.prod2NameH,
-                    desc: simulationMode === 'diseased' ? activeTrans.prod2Desc : activeTrans.prod2DescH,
-                    freq: simulationMode === 'diseased' ? activeTrans.prod2Freq : activeTrans.prod2FreqH,
-                    rating: '78%',
-                    impact: activeTrans.impact2 || 'Repels vector pests & molds'
-                  },
-                  {
-                    name: simulationMode === 'diseased' ? activeTrans.prod3Name : activeTrans.prod3NameH,
-                    desc: simulationMode === 'diseased' ? activeTrans.prod3Desc : activeTrans.prod3DescH,
-                    freq: simulationMode === 'diseased' ? activeTrans.prod3Freq : activeTrans.prod3FreqH,
-                    rating: '85%',
-                    impact: activeTrans.impact3 || 'Enhances crop root microflora'
-                  }
-                ].map((prod, index) => (
-                  <div
-                    key={index}
-                    className="p-5 rounded-xl border border-white/[0.05] bg-white/[0.01] flex flex-col justify-between hover:border-white/10 transition-all duration-300"
-                  >
+                {/* SECTION 4 — DIAGNOSIS SUMMARY */}
+                <div className="lg:col-span-8">
+                  <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl h-full flex flex-col justify-between">
                     <div>
-                      <div className="flex justify-between items-center mb-3">
-                        <h4 className="text-sm font-bold text-[#F9FAFB]">{prod.name}</h4>
-                        <FiShoppingBag className="text-xs text-[#22C55E]" />
-                      </div>
-                      <p className="text-xs text-[#9CA3AF] leading-relaxed mb-4">{prod.desc}</p>
-                      
-                      <div className="space-y-2 border-t border-white/5 pt-3 text-[11px] text-[#9CA3AF]">
-                        <div className="flex justify-between">
-                          <span>{activeTrans.appFrequency || 'Application Frequency'}:</span>
-                          <span className="text-[#F9FAFB] font-semibold">{prod.freq}</span>
+                      <div className="flex justify-between items-start mb-6 border-b border-white/5 pb-4">
+                        <div>
+                          <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.registryLabel || 'AI Plant Doctor Registry'}</span>
+                          <h2 className="text-2xl font-black text-[#F9FAFB] tracking-wide">{activeTrans.reportTitle}</h2>
                         </div>
-                        <div className="flex justify-between">
-                          <span>{activeTrans.recoveryEffectiveness || 'Recovery Effectiveness'}:</span>
-                          <span className="text-green-400 font-bold">{prod.rating}</span>
+                        <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
+                          simulationMode === 'diseased'
+                            ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+                            : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                        }`}>
+                          {simulationMode === 'diseased' ? activeTrans.pathologyFlagged : activeTrans.healthyBaseline}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div className="space-y-4">
+                          <div className="p-3.5 rounded-xl border border-white/[0.04] bg-white/[0.01]">
+                            <span className="text-[10px] text-[#9CA3AF] block font-mono uppercase tracking-wider">{activeTrans.plantLabel}</span>
+                            <span className="text-sm font-bold text-[#F9FAFB] mt-1.5 block">
+                              {apiData ? apiData.report.crop : activeTrans.plantVal}
+                            </span>
+                          </div>
+                          <div className="p-3.5 rounded-xl border border-white/[0.04] bg-white/[0.01]">
+                            <span className="text-[10px] text-[#9CA3AF] block font-mono uppercase tracking-wider">{activeTrans.diseaseLabel}</span>
+                            <span className={`text-sm font-bold mt-1.5 block ${simulationMode === 'diseased' ? 'text-red-400' : 'text-green-400'}`}>
+                              {apiData ? apiData.prediction.disease : (simulationMode === 'diseased' ? activeTrans.diseaseVal : activeTrans.diseaseValH)}
+                            </span>
+                          </div>
+                          <div className="p-3.5 rounded-xl border border-white/[0.04] bg-white/[0.01]">
+                            <span className="text-[10px] text-[#9CA3AF] block font-mono uppercase tracking-wider">{activeTrans.confidenceLabel}</span>
+                            <span className="text-sm font-bold text-[#F9FAFB] mt-1.5 block">
+                              {apiData ? `${apiData.prediction.confidence.toFixed(1)}%` : (simulationMode === 'diseased' ? '96.8%' : '98.5%')}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="space-y-4">
+                          <div className="p-3.5 rounded-xl border border-white/[0.04] bg-white/[0.01]">
+                            <span className="text-[10px] text-[#9CA3AF] block font-mono uppercase tracking-wider">{activeTrans.severityLabel}</span>
+                            <span className={`text-sm font-bold mt-1.5 block ${simulationMode === 'diseased' ? 'text-amber-400 animate-pulse' : 'text-green-400'}`}>
+                              {apiData ? apiData.report.severity : (simulationMode === 'diseased' ? activeTrans.severityVal : activeTrans.severityValH)}
+                            </span>
+                          </div>
+                          <div className="p-3.5 rounded-xl border border-white/[0.04] bg-white/[0.01]">
+                            <span className="text-[10px] text-[#9CA3AF] block font-mono uppercase tracking-wider">{activeTrans.riskLabel}</span>
+                            <span className={`text-sm font-bold mt-1.5 block ${simulationMode === 'diseased' ? 'text-amber-400' : 'text-green-400'}`}>
+                              {apiData ? apiData.report.spread_risk : (simulationMode === 'diseased' ? activeTrans.riskVal : activeTrans.riskValH)}
+                            </span>
+                          </div>
+                          <div className="p-3.5 rounded-xl border border-white/[0.04] bg-white/[0.01]">
+                            <span className="text-[10px] text-[#9CA3AF] block font-mono uppercase tracking-wider">{activeTrans.progressionLabel}</span>
+                            <span className="text-sm font-bold text-[#F9FAFB] mt-1.5 block">
+                              {apiData ? apiData.report.disease_stage : (simulationMode === 'diseased' ? activeTrans.progressionVal : activeTrans.progressionValH)}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </div>
-                    
-                    <div className="mt-4 p-2.5 rounded-lg bg-white/[0.02] border border-white/5 text-[10px] text-[#9CA3AF] text-center font-semibold">
-                      {activeTrans.impactLabel || 'Impact'}: {prod.impact}
+
+                    {/* SECTION 6 — LAYMAN EXPLANATION */}
+                    <div className="mt-6 p-4 rounded-xl border border-white/5 bg-white/[0.02]">
+                      <h3 className="text-xs font-mono font-bold text-[#9CA3AF] uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                        <FiInfo className="text-[#22C55E]" /> {activeTrans.meansTitle}
+                      </h3>
+                      <p className="text-xs text-[#9CA3AF] leading-relaxed">
+                        {apiData ? apiData.report.description : (simulationMode === 'diseased' ? activeTrans.meansVal : activeTrans.meansValH)}
+                      </p>
                     </div>
                   </div>
-                ))}
-              </div>
-            </section>
+                </div>
 
-          </motion.div>
+                {/* SECTIONS 8 & 10 — SEVERITY GAUGE & WEATHER */}
+                <div className="lg:col-span-4 space-y-8">
+                  
+                  {/* Severity Circular Meter */}
+                  <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl flex flex-col items-center justify-between">
+                    <div className="w-full text-left mb-2">
+                      <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.metricsDial || 'Metrics Dial'}</span>
+                      <h3 className="text-base font-bold text-[#F9FAFB]">{activeTrans.severityMeterTitle}</h3>
+                    </div>
+
+                    {/* Circular SVG Gauge */}
+                    <div className="relative w-40 h-40 flex items-center justify-center my-3">
+                      <svg className="w-full h-full transform -rotate-90">
+                        {/* Background circle */}
+                        <circle
+                          cx="80"
+                          cy="80"
+                          r="60"
+                          fill="none"
+                          stroke="rgba(255, 255, 255, 0.04)"
+                          strokeWidth="8"
+                        />
+                        {/* Animated foreground dial */}
+                        <motion.circle
+                          cx="80"
+                          cy="80"
+                          r="60"
+                          fill="none"
+                          stroke={simulationMode === 'diseased' ? '#f59e0b' : '#22c55e'}
+                          strokeWidth="8"
+                          strokeDasharray="377"
+                          initial={{ strokeDashoffset: 377 }}
+                          animate={{
+                            strokeDashoffset: 377 - (377 * (apiData ? (
+                              apiData.report.severity.toLowerCase() === 'low' ? 20 :
+                              apiData.report.severity.toLowerCase() === 'moderate' ? 45 :
+                              apiData.report.severity.toLowerCase() === 'high' ? 75 :
+                              apiData.report.severity.toLowerCase() === 'critical' ? 95 : 0
+                            ) : (simulationMode === 'diseased' ? 45 : 100))) / 100
+                          }}
+                          transition={{ duration: 1.2, ease: 'easeOut' }}
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                      {/* Inner dial text */}
+                      <div className="absolute text-center">
+                        <span className="text-2xl font-black text-[#F9FAFB] tracking-tight">
+                          {apiData ? (
+                            apiData.report.severity === 'None' ? '98%' :
+                            apiData.report.severity === 'Low' ? '20%' :
+                            apiData.report.severity === 'Moderate' ? '45%' :
+                            apiData.report.severity === 'High' ? '75%' : '95%'
+                          ) : (simulationMode === 'diseased' ? '45%' : '98%')}
+                        </span>
+                        <span className="text-[10px] text-[#9CA3AF] block font-mono uppercase mt-0.5">
+                          {apiData ? (
+                            apiData.report.severity === 'None' ? 'OPTIMAL' : apiData.report.severity.toUpperCase()
+                          ) : (simulationMode === 'diseased' ? activeTrans.moderate : activeTrans.optimal)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="w-full space-y-2 pt-3 border-t border-white/5 text-xs">
+                      <div className="flex justify-between">
+                        <span className="text-[#9CA3AF]">{activeTrans.yieldLoss}:</span>
+                        <span className={`font-semibold ${simulationMode === 'diseased' ? 'text-red-400' : 'text-green-400'}`}>
+                          {apiData ? apiData.report.yield_loss : (simulationMode === 'diseased' ? '12%' : '0%')}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#9CA3AF]">{activeTrans.successRate}:</span>
+                        <span className="font-semibold text-green-400">
+                          {simulationMode === 'diseased' ? '89%' : '100%'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Weather Forecast (Section 10) */}
+                  <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl">
+                    <div className="mb-4">
+                      <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.forecastingEngine || 'Forecasting Engine'}</span>
+                      <h3 className="text-base font-bold text-[#F9FAFB]">{activeTrans.weatherTitle}</h3>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 text-center text-xs mb-4">
+                      <div className="p-2.5 rounded-lg border border-white/5 bg-white/[0.01]">
+                        <span className="text-[#9CA3AF] block">{activeTrans.today || 'Today'}</span>
+                        <span className={`font-bold block mt-1.5 ${simulationMode === 'diseased' ? 'text-yellow-400' : 'text-green-400'}`}>
+                          {simulationMode === 'diseased' ? activeTrans.forecastToday : activeTrans.lowRisk}
+                        </span>
+                      </div>
+                      <div className="p-2.5 rounded-lg border border-white/5 bg-white/[0.01]">
+                        <span className="text-[#9CA3AF] block">{activeTrans.tomorrow || 'Tomorrow'}</span>
+                        <span className={`font-bold block mt-1.5 ${simulationMode === 'diseased' ? 'text-red-400' : 'text-green-400'}`}>
+                          {simulationMode === 'diseased' ? activeTrans.forecastTom : activeTrans.lowRisk}
+                        </span>
+                      </div>
+                      <div className="p-2.5 rounded-lg border border-white/5 bg-white/[0.01]">
+                        <span className="text-[#9CA3AF] block">{activeTrans.nextWeek || 'Next Week'}</span>
+                        <span className="text-green-400 font-bold block mt-1.5">
+                          {simulationMode === 'diseased' ? activeTrans.forecastWeek : activeTrans.lowRisk}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="p-3 rounded-lg border border-white/5 bg-white/[0.02] text-[11px] text-[#9CA3AF] flex items-start gap-2 leading-relaxed">
+                      <FiCloudRain className="text-cyan-400 text-sm mt-0.5 shrink-0 animate-bounce" />
+                      <p>{simulationMode === 'diseased' ? activeTrans.weatherDesc : activeTrans.safeClimate}</p>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              {/* SECTION 7 — AI TREATMENT PLAN ROADMAP (or Health Maintenance Recommendations) */}
+              <section className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl">
+                <div className="mb-6">
+                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.recoveryBlueprint || 'Recovery Blueprint'}</span>
+                  <h2 className="text-xl font-bold text-[#F9FAFB]">
+                    {simulationMode === 'healthy' ? 'Health Maintenance Recommendations' : activeTrans.treatmentTitle}
+                  </h2>
+                </div>
+
+                {/* Stepped Timeline Design */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 relative">
+                  {[
+                    { step: activeTrans.step1Title, title: simulationMode === 'healthy' ? 'Standard Protocol' : activeTrans.immediateCleanse, text: apiData ? apiData.report.treatment_steps[0] : (simulationMode === 'diseased' ? activeTrans.step1 : activeTrans.step1H) },
+                    { step: activeTrans.step2Title, title: simulationMode === 'healthy' ? 'Hydration Baseline' : activeTrans.treatmentDose, text: apiData ? apiData.report.treatment_steps[1] : (simulationMode === 'diseased' ? activeTrans.step2 : activeTrans.step2H) },
+                    { step: activeTrans.step3Title, title: simulationMode === 'healthy' ? 'Soil Nutrition' : activeTrans.irrigationSwitch, text: apiData ? apiData.report.treatment_steps[2] : (simulationMode === 'diseased' ? activeTrans.step3 : activeTrans.step3H) },
+                    { step: activeTrans.step4Title, title: simulationMode === 'healthy' ? 'Canopy Care' : activeTrans.canopyMonitoring, text: apiData ? apiData.report.treatment_steps[3] : (simulationMode === 'diseased' ? activeTrans.step4 : activeTrans.step4H) }
+                  ].map((roadmap, index) => (
+                    <div
+                      key={index}
+                      className="p-4 rounded-xl border border-white/[0.05] bg-white/[0.01] relative hover:border-white/10 transition-all duration-300"
+                    >
+                      <span className="text-[10px] text-[#22C55E] uppercase font-mono font-bold tracking-wider block mb-1.5">
+                        {roadmap.step}
+                      </span>
+                      <h4 className="text-sm font-bold text-[#F9FAFB]">{roadmap.title}</h4>
+                      <p className="text-xs text-[#9CA3AF] mt-2 leading-relaxed">{roadmap.text}</p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {/* SECTIONS 9, 11, 13 — PREVENTION, RECOVERY & REPUTATION */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                {/* Recovery Timeline (Section 11) - HIDDEN if healthy plant */}
+                <div className="lg:col-span-8 space-y-8">
+                  {simulationMode !== 'healthy' && (
+                    <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl">
+                      <div className="mb-6">
+                        <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.rehabTracking || 'Crop Rehabilitation Tracking'}</span>
+                        <h3 className="text-lg font-bold text-[#F9FAFB]">{activeTrans.recoveryTitle}</h3>
+                      </div>
+
+                      <div className="relative pl-6 space-y-5 border-l border-white/10">
+                        {[
+                          { day: activeTrans.day1Title, desc: apiData ? apiData.report.recovery_timeline[0] : activeTrans.recDay1 },
+                          { day: activeTrans.day5Title, desc: apiData ? apiData.report.recovery_timeline[1] : activeTrans.recDay5 },
+                          { day: activeTrans.day10Title, desc: apiData ? apiData.report.recovery_timeline[2] : activeTrans.recDay10 },
+                          { day: activeTrans.day15Title, desc: apiData ? apiData.report.recovery_timeline[3] : activeTrans.recDay15 }
+                        ].map((milestone, idx) => (
+                          <div key={idx} className="relative">
+                            <div className="absolute -left-[30px] top-1.5 w-3 h-3 rounded-full bg-[#22C55E] border-2 border-[#030712]" />
+                            <span className="text-xs font-bold text-[#22C55E] font-mono uppercase tracking-wider block">{milestone.day}</span>
+                            <p className="text-xs text-[#9CA3AF] mt-0.5 leading-relaxed">{milestone.desc}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Long-term prevention strategies */}
+                  <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl">
+                    <div className="mb-5">
+                      <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.preventionProtocols || 'Prevention Protocols'}</span>
+                      <h3 className="text-lg font-bold text-[#F9FAFB]">{activeTrans.preventionTitle}</h3>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {[
+                        { icon: <FiWind className="text-[#22C55E]" />, title: activeTrans.improveAirflow, text: apiData ? apiData.report.prevention_steps[0] : (simulationMode === 'diseased' ? activeTrans.prev1 : activeTrans.prev1H) },
+                        { icon: <FiCloudRain className="text-cyan-400" />, title: activeTrans.avoidOverwatering, text: apiData ? apiData.report.prevention_steps[1] : (simulationMode === 'diseased' ? activeTrans.prev2 : activeTrans.prev2H) },
+                        { icon: <FiCalendar className="text-purple-400" />, title: activeTrans.rotateCrops, text: apiData ? apiData.report.prevention_steps[2] : (simulationMode === 'diseased' ? activeTrans.prev3 : activeTrans.prev3H) },
+                        { icon: <FiPlus className="text-amber-400" />, title: activeTrans.cropSpacing, text: apiData ? apiData.report.prevention_steps[3] : (simulationMode === 'diseased' ? activeTrans.prev4 : activeTrans.prev4H) }
+                      ].map((strat, i) => (
+                        <div key={i} className="p-4 rounded-xl border border-white/5 bg-white/[0.01] flex items-start gap-3.5 hover:border-white/10 transition-all duration-300">
+                          <div className="p-2 rounded-lg bg-white/5 mt-0.5 text-base">{strat.icon}</div>
+                          <div>
+                            <h4 className="text-xs font-bold text-[#F9FAFB]">{strat.title}</h4>
+                            <p className="text-[11px] text-[#9CA3AF] mt-1 leading-relaxed">{strat.text}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Similar previous cases (Section 13) */}
+                <div className="lg:col-span-4 space-y-8">
+                  
+                  <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl">
+                    <div className="mb-4">
+                      <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.agronomistTrustLogs || 'Agronomist Trust Logs'}</span>
+                      <h3 className="text-base font-bold text-[#F9FAFB]">{activeTrans.casesTitle}</h3>
+                    </div>
+
+                    <div className="space-y-3.5">
+                      <div className="p-3.5 rounded-xl border border-white/5 bg-white/[0.02]">
+                        <span className="text-[10px] text-emerald-400 font-bold font-mono block uppercase">{activeTrans.case01 || 'Case 01'}</span>
+                        <p className="text-xs text-[#F9FAFB] font-semibold mt-1">
+                          {apiData ? apiData.report.similar_cases[0] : activeTrans.caseA}
+                        </p>
+                        <span className="text-[9px] text-[#9CA3AF] block mt-1 font-mono uppercase">{activeTrans.gujaratZone || 'Zone 4 Area, Gujarat'}</span>
+                      </div>
+                      <div className="p-3.5 rounded-xl border border-white/5 bg-white/[0.02]">
+                        <span className="text-[10px] text-emerald-400 font-bold font-mono block uppercase">{activeTrans.case02 || 'Case 02'}</span>
+                        <p className="text-xs text-[#F9FAFB] font-semibold mt-1">
+                          {apiData ? apiData.report.similar_cases[1] : activeTrans.caseB}
+                        </p>
+                        <span className="text-[9px] text-[#9CA3AF] block mt-1 font-mono uppercase">{activeTrans.maharashtraZone || 'West Basin, Maharashtra'}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Exporter triggers (Section 14) */}
+                  <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-5 shadow-xl space-y-3">
+                    <div className="mb-2">
+                      <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.reportManagement || 'Report Management'}</span>
+                      <h3 className="text-base font-bold text-[#F9FAFB]">{activeTrans.downloadTitle}</h3>
+                    </div>
+
+                    <button
+                      onClick={generatePDFReport}
+                      className="w-full py-2.5 rounded-xl border border-white/10 bg-white/5 text-[#F9FAFB] font-semibold text-xs transition-all duration-300 hover:bg-white/10 flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <FiFileText className="text-[#22C55E]" />
+                      {activeTrans.btnPDF}
+                    </button>
+
+                    <button
+                      onClick={() => triggerExportAlert(activeTrans.shareAlert || 'Mock Action: Report Shared Link Copied!')}
+                      className="w-full py-2.5 rounded-xl border border-white/10 bg-white/5 text-[#F9FAFB] font-semibold text-xs transition-all duration-300 hover:bg-white/10 flex items-center justify-center gap-2"
+                    >
+                      <FiShare2 className="text-[#06B6D4]" />
+                      {activeTrans.btnShare}
+                    </button>
+
+                    <button
+                      onClick={() => triggerExportAlert(activeTrans.saveAlert || 'Mock Action: Report Saved to Farm Logs Database!')}
+                      className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#22C55E] to-[#16A34A] text-white font-semibold text-xs transition-all duration-300 hover:shadow-[0_0_20px_rgba(34,197,94,0.25)] flex items-center justify-center gap-2"
+                    >
+                      <FiHeart />
+                      {activeTrans.btnSave}
+                    </button>
+
+                    <AnimatePresence>
+                      {exportMessage && (
+                        <motion.div
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0 }}
+                          className="p-2.5 rounded-lg border border-cyan-500/20 bg-cyan-500/5 text-[#06B6D4] text-[11px] font-bold text-center"
+                        >
+                          {exportMessage}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+
+                </div>
+              </div>
+
+              {/* SECTION 12 — RECOMMENDED BIO-CONTROL PRODUCTS */}
+              <section className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl">
+                <div className="mb-6">
+                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.bioDoseRecommender || 'AI Bio-Dose Recommender'}</span>
+                  <h2 className="text-xl font-bold text-[#F9FAFB]">{activeTrans.productsTitle}</h2>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {[
+                    {
+                      name: apiData ? apiData.report.products[0].name : (simulationMode === 'diseased' ? activeTrans.prod1Name : activeTrans.prod1NameH),
+                      desc: apiData ? apiData.report.products[0].desc : (simulationMode === 'diseased' ? activeTrans.prod1Desc : activeTrans.prod1DescH),
+                      freq: apiData ? apiData.report.products[0].freq : (simulationMode === 'diseased' ? activeTrans.prod1Freq : activeTrans.prod1FreqH),
+                      rating: apiData ? apiData.report.products[0].rating : '92%',
+                      impact: apiData ? apiData.report.products[0].impact : (activeTrans.impact1 || 'Immediate pathogen barrier')
+                    },
+                    {
+                      name: apiData ? apiData.report.products[1].name : (simulationMode === 'diseased' ? activeTrans.prod2Name : activeTrans.prod2NameH),
+                      desc: apiData ? apiData.report.products[1].desc : (simulationMode === 'diseased' ? activeTrans.prod2Desc : activeTrans.prod2DescH),
+                      freq: apiData ? apiData.report.products[1].freq : (simulationMode === 'diseased' ? activeTrans.prod2Freq : activeTrans.prod2FreqH),
+                      rating: apiData ? apiData.report.products[1].rating : '78%',
+                      impact: apiData ? apiData.report.products[1].impact : (activeTrans.impact2 || 'Repels vector pests & molds')
+                    },
+                    {
+                      name: apiData ? apiData.report.products[2].name : (simulationMode === 'diseased' ? activeTrans.prod3Name : activeTrans.prod3NameH),
+                      desc: apiData ? apiData.report.products[2].desc : (simulationMode === 'diseased' ? activeTrans.prod3Desc : activeTrans.prod3DescH),
+                      freq: apiData ? apiData.report.products[2].freq : (simulationMode === 'diseased' ? activeTrans.prod3Freq : activeTrans.prod3FreqH),
+                      rating: apiData ? apiData.report.products[2].rating : '85%',
+                      impact: apiData ? apiData.report.products[2].impact : (activeTrans.impact3 || 'Enhances crop root microflora')
+                    }
+                  ].map((prod, index) => (
+                    <div
+                      key={index}
+                      className="p-5 rounded-xl border border-white/[0.05] bg-white/[0.01] flex flex-col justify-between hover:border-white/10 transition-all duration-300"
+                    >
+                      <div>
+                        <div className="flex justify-between items-center mb-3">
+                          <h4 className="text-sm font-bold text-[#F9FAFB]">{prod.name}</h4>
+                          <FiShoppingBag className="text-xs text-[#22C55E]" />
+                        </div>
+                        <p className="text-xs text-[#9CA3AF] leading-relaxed mb-4">{prod.desc}</p>
+                        
+                        <div className="space-y-2 border-t border-white/5 pt-3 text-[11px] text-[#9CA3AF]">
+                          <div className="flex justify-between">
+                            <span>{activeTrans.appFrequency || 'Application Frequency'}:</span>
+                            <span className="text-[#F9FAFB] font-semibold">{prod.freq}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>{activeTrans.recoveryEffectiveness || 'Recovery Effectiveness'}:</span>
+                            <span className="text-green-400 font-bold">{prod.rating}</span>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="mt-4 p-2.5 rounded-lg bg-white/[0.02] border border-white/5 text-[10px] text-[#9CA3AF] text-center font-semibold">
+                        {activeTrans.impactLabel || 'Impact'}: {prod.impact}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+            </motion.div>
+          )
         )}
 
       </main>
