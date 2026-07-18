@@ -16,7 +16,6 @@ __pycache__/
 *.pyc
 _pycache_
 
-
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
