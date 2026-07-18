@@ -70,6 +70,7 @@ const TRANSLATIONS = {
     selectSample: 'Select Demonstration Sample Leaf:',
     sampleBlight: 'Tomato Leaf (Early Blight Alert)',
     sampleHealthy: 'Tomato Leaf (Healthy / Vigorous)',
+    sampleWeed: 'Farm Weed (Unwanted Plant)',
     diagnosticsTitle: 'Neural Image Analysis Diagnostics',
     imgQuality: 'Image Focus Quality',
     lightQuality: 'Lighting Calibration',
@@ -241,6 +242,7 @@ const TRANSLATIONS = {
     selectSample: 'प्रदर्शन पत्ती का नमूना चुनें:',
     sampleBlight: 'टमाटर पत्ती (अगेती झुलसा रोग)',
     sampleHealthy: 'टमाटर पत्ती (स्वस्थ और सशक्त)',
+    sampleWeed: 'खेत की खरपतवार (अवांछित पौधा)',
     diagnosticsTitle: 'न्यूरल इमेज विश्लेषण डायग्नोस्टिक्स',
     imgQuality: 'इमेज फोकस गुणवत्ता',
     lightQuality: 'प्रकाश अंशांकन',
@@ -410,7 +412,8 @@ const TRANSLATIONS = {
     supportLabel: 'सपोर्टेड फॉरमॅट्स: JPG, JPEG, PNG | ऑटो फोकस स्कोअर',
     selectSample: 'तपासणीसाठी पानाचा नमुना निवडा:',
     sampleBlight: 'टोमॅटो पान (लवकर येणारा करपा रोग)',
-    sampleHealthy: 'टोमॅटो पान (स्वस्थ आणि निरोगी)',
+    sampleHealthy: 'टोमॅटो पान (निरोगी आणि सशक्त)',
+    sampleWeed: 'शेतातील तण (अनावश्यक वनस्पती)',
     diagnosticsTitle: 'न्यूरल इमेज विश्लेषण डायग्नोस्टिक्स',
     imgQuality: 'इमेज फोकस दर्जा',
     lightQuality: 'प्रकाश कॅलिब्रेशन',
@@ -579,13 +582,14 @@ const TRANSLATIONS = {
     selectSample: 'மாதிரி இலையை தேர்வு செய்க:',
     sampleBlight: 'தக்காளி இலை (ஆரம்பக்கால கருகல் நோய்)',
     sampleHealthy: 'தக்காளி இலை (ஆரோக்கியமானது)',
+    sampleWeed: 'களை புல் (தேவையற்ற செடி)',
     diagnosticsTitle: 'நியூரல் இமேஜ் பகுப்பாய்வு கண்டறிதல்',
     imgQuality: 'இமேஜ் தெளிவுத் தரம்',
     lightQuality: 'ஒளி அளவு அளவுத்திருத்தம்',
     leafVisibility: 'இலை தெரிவுநிலை விகிதம்',
     diagReady: 'நோய் கண்டறியும் முறை தயாராக உள்ளது',
-    pipelineTitle: 'செயலில் உள்ள AI நோய் கண்டறிதல் பாதை',
-    reportTitle: 'AI நோய் கண்டறிதல் அறிக்கை',
+    pipelineTitle: 'செயலில் உள்ள AI நோய் கண்டறியும் பாதை',
+    reportTitle: 'AI நோய் கண்டறியும் அறிக்கை',
     plantLabel: 'பாதிக்கப்பட்ட பயிர் / தாவரம்',
     diseaseLabel: 'கண்டறியப்பட்ட நோய்',
     confidenceLabel: 'கண்டறிதலின் துல்லியம்',
@@ -643,6 +647,7 @@ const TRANSLATIONS = {
     selectSample: 'నమూనా ఆకును ఎంచుకోండి:',
     sampleBlight: 'టమోటా ఆకు (అగ్రి బ్లైట్ తెగులు అలర్ట్)',
     sampleHealthy: 'టమోటా ఆకు (ఆరోగ్యకరమైనది)',
+    sampleWeed: 'కలుపు మొక్క (అనవసరమైన మొక్క)',
     diagnosticsTitle: 'న్యూరల్ ఇమేజ్ విశ్లేషణ నిర్ధారణ',
     imgQuality: 'చిత్రం నాణ్యత స్కోర్',
     lightQuality: 'కాంతి అమరిక రేటింగ్',
@@ -706,7 +711,8 @@ const TRANSLATIONS = {
     supportLabel: 'ਸਮਰਥਿਤ ਫਾਰਮੈਟ: JPG, JPEG, PNG | ਆਟੋ ਫੋਕਸ ਸਕੋਰਿੰਗ',
     selectSample: 'ਟੈਸਟ ਲਈ ਪੱਤੇ ਦਾ ਨਮੂਨਾ ਚੁਣੋ:',
     sampleBlight: 'ਟਮਾਟਰ ਪੱਤਾ (ਅਗੇਤਾ ਝੁਲਸਾ ਰੋਗ)',
-    sampleHealthy: 'ਟਮਾਟਰ ਪੱਤਾ (ਸਿਹਤਮੰਦ ਅਤੇ ਤੰਦਰੁਸਤ)',
+    sampleHealthy: 'ਟਮਾਟਰ ਪੱਤੀ (ਸਿਹਤਮੰਦ ਅਤੇ ਮਜ਼ਬੂਤ)',
+    sampleWeed: 'ਨਦੀਨ ਬੂਟੀ (ਅਣਚਾਹੀ ਬੂਟੀ)',
     diagnosticsTitle: 'ਨਿਊਰਲ ਚਿੱਤਰ ਵਿਸ਼ਲੇਸ਼ਣ ਡਾਇਗਨੌਸਟਿਕਸ',
     imgQuality: 'ਚਿੱਤਰ ਫੋਕਸ ਗੁਣਵੱਤਾ',
     lightQuality: 'ਲਾਈਟਿੰਗ ਕੈਲੀਬ੍ਰੇਸ਼ਨ',
@@ -760,6 +766,7 @@ const TRANSLATIONS = {
     selectSample: 'પર્ણનો પ્રદર્શન નમૂનો પસંદ કરો:',
     sampleBlight: 'ટોમેટો પર્ણ (આગોતરો સુકારો રોગ એલર્ટ)',
     sampleHealthy: 'ટોમેટો પર્ણ (તંદુરસ્ત અને સશક્ત)',
+    sampleWeed: 'ખેતરનું નીંદણ (અનિચ્છનીય છોડ)',
     diagnosticsTitle: 'ન્યુરલ ઇમેજ વિશ્લેષણ ડાયગ્નોસ્ટિક્સ',
     imgQuality: 'છબી ફોકસ ગુણવત્તા',
     lightQuality: 'પ્રકાશ કેલિબ્રેશન રેટિંગ',
@@ -804,6 +811,73 @@ const TRANSLATIONS = {
     step4: 'દર 3 દિવસે ખેતરનું નિરીક્ષણ કરો.'
   }
 };
+function WeedDetectionReport({ data }) {
+  const detection = data.detection;
+  const bbox = detection?.bbox;
+  const roverFields = [
+    ['Target classification', `${detection?.class_name ?? 'weed'} (class ${detection?.class_id ?? 1})`],
+    ['Confidence score', `${data.prediction.confidence.toFixed(2)}%`],
+    ['Bounding box (px)', `(${bbox?.x_min ?? 0}, ${bbox?.y_min ?? 0}) → (${bbox?.x_max ?? 0}, ${bbox?.y_max ?? 0})`],
+    ['Frame dimensions', `${detection?.frame?.width ?? 0} × ${detection?.frame?.height ?? 0} px`],
+  ];
+  const farmerFields = [
+    ['Weeds detected', detection?.detection_count ?? 0],
+    ['Crops detected', detection?.crop_count ?? 0],
+    ['Intervention status', detection?.intervention_status ?? 'Manual intervention required'],
+    ['Zone / location', detection?.zone ?? 'Not available'],
+  ];
+
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="space-y-6"
+    >
+      <div className="rounded-2xl border border-yellow-500/20 bg-[#111827]/60 p-6 shadow-xl">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/5 pb-5">
+          <div>
+            <span className="text-xs font-mono uppercase tracking-wider text-yellow-300">Rover vision result</span>
+            <h2 className="mt-1 text-2xl font-black tracking-wide text-[#F9FAFB]">Weed Detection Report</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#9CA3AF]">
+              The preview above is the annotated output from the crop/weed YOLO model. Its rectangle marks the object detected as a weed.
+            </p>
+          </div>
+          <span className="rounded-full border border-yellow-500/30 bg-yellow-500/10 px-3 py-1 text-xs font-bold text-yellow-300">WEED DETECTED</span>
+        </div>
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {roverFields.map(([label, value]) => (
+            <div key={label} className="rounded-xl border border-white/5 bg-white/[0.02] p-3.5">
+              <span className="block text-[10px] font-mono uppercase tracking-wider text-[#9CA3AF]">{label}</span>
+              <span className="mt-1.5 block break-words text-sm font-bold text-[#F9FAFB]">{value}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+        <div className="rounded-2xl border border-white/[0.06] bg-[#111827]/40 p-6 shadow-xl lg:col-span-3">
+          <span className="text-xs font-mono uppercase tracking-wider text-[#9CA3AF]">Farmer monitoring</span>
+          <h3 className="mt-1 text-lg font-bold text-[#F9FAFB]">Field action summary</h3>
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {farmerFields.map(([label, value]) => (
+              <div key={label} className="rounded-xl border border-white/5 bg-white/[0.02] p-4">
+                <span className="block text-[10px] font-mono uppercase tracking-wider text-[#9CA3AF]">{label}</span>
+                <span className="mt-1.5 block text-sm font-bold text-[#F9FAFB]">{value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <aside className="rounded-2xl border border-cyan-500/20 bg-cyan-500/[0.04] p-6 lg:col-span-2">
+          <FiInfo className="text-xl text-cyan-300" />
+          <h3 className="mt-3 text-base font-bold text-[#F9FAFB]">Model scope</h3>
+          <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">
+            This model identifies only <strong className="text-[#F9FAFB]">crop</strong> and <strong className="text-[#F9FAFB]">weed</strong>. It does not identify weed species, diagnose disease, estimate yield loss, or select a herbicide.
+          </p>
+        </aside>
+      </div>
+    </motion.section>
+  );
+}
 
 export default function DiseaseDetection() {
   const [language, setLanguage] = useState(localStorage.getItem('language') || 'en');
@@ -846,6 +920,8 @@ export default function DiseaseDetection() {
     };
   }, [language]);
 
+  const isWeedDetection = apiData?.prediction?.disease_class?.toLowerCase() === 'weed';
+
   // Image analysis API caller
   const triggerAnalysis = async (file, mockClass = null) => {
     setIsAnalyzing(true);
@@ -859,8 +935,11 @@ export default function DiseaseDetection() {
     const formData = new FormData();
     if (mockClass) {
       formData.append('mock_class', mockClass);
+      formData.append('analysis_type', mockClass === 'weed' ? 'weed' : 'disease');
     } else if (file) {
       formData.append('image', file);
+      // Determine what to run based on current selected simulationMode
+      formData.append('analysis_type', simulationMode === 'weed' ? 'weed' : 'disease');
     }
 
     try {
@@ -880,8 +959,14 @@ export default function DiseaseDetection() {
       }
 
       setApiData(data);
+      if (data.annotated_image_url) {
+        setPreviewUrl(data.annotated_image_url);
+      }
+      
       // Determine simulation mode based on raw predicted class name
-      if (data.prediction.disease_class.toLowerCase().includes('healthy')) {
+      if (data.prediction.disease_class.toLowerCase() === 'weed') {
+        setSimulationMode('weed');
+      } else if (data.prediction.disease_class.toLowerCase().includes('healthy')) {
         setSimulationMode('healthy');
       } else {
         setSimulationMode('diseased');
@@ -934,9 +1019,12 @@ export default function DiseaseDetection() {
     if (mode === 'diseased') {
       setPreviewUrl('https://images.unsplash.com/photo-1592417817098-8f3d6eb19675?auto=format&fit=crop&w=600&q=80');
       triggerAnalysis(null, 'Tomato_Early_blight');
-    } else {
+    } else if (mode === 'healthy') {
       setPreviewUrl('https://images.unsplash.com/photo-1598902108854-10e335adac99?auto=format&fit=crop&w=600&q=80');
       triggerAnalysis(null, 'Tomato_healthy');
+    } else if (mode === 'weed') {
+      setPreviewUrl('/weed-detection-demo.jpg');
+      triggerAnalysis(null, 'weed');
     }
   };
 
@@ -1361,6 +1449,16 @@ export default function DiseaseDetection() {
                     <span className="text-[10px] text-[#9CA3AF] block font-mono uppercase tracking-wider mb-2">{activeTrans.selectSample}</span>
                     <div className="flex flex-wrap gap-2.5">
                       <button
+                        onClick={() => handleLoadSample('weed')}
+                        className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-all duration-200 ${
+                          previewUrl && simulationMode === 'weed' && !isAnalyzing
+                            ? 'bg-yellow-500/20 border-yellow-500/40 text-yellow-400 shadow-[0_0_10px_rgba(234,179,8,0.1)]'
+                            : 'bg-white/5 border-white/10 text-[#9CA3AF] hover:bg-white/10'
+                        }`}
+                      >
+                        🟡 {activeTrans.sampleWeed || 'Farm Weed (Unwanted Plant)'}
+                      </button>
+                      <button
                         onClick={() => handleLoadSample('diseased')}
                         className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-all duration-200 ${
                           previewUrl && simulationMode === 'diseased' && !isAnalyzing
@@ -1439,8 +1537,12 @@ export default function DiseaseDetection() {
             <div className="lg:col-span-5">
               <div className="w-full rounded-2xl border border-white/[0.06] bg-[#111827]/40 backdrop-blur-xl p-6 shadow-xl h-full flex flex-col justify-between">
                 <div>
-                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.foliarDiagnosticsMap}</span>
-                  <h2 className="text-lg font-bold text-[#F9FAFB] mb-4">{activeTrans.heatmapTitle}</h2>
+                  <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">
+                    {isWeedDetection ? 'YOLO model output' : activeTrans.foliarDiagnosticsMap}
+                  </span>
+                  <h2 className="text-lg font-bold text-[#F9FAFB] mb-4">
+                    {isWeedDetection ? 'Weed detection preview' : activeTrans.heatmapTitle}
+                  </h2>
                   
                   {previewUrl ? (
                     <div className="relative w-full h-64 rounded-xl border border-white/10 bg-black/40 overflow-hidden flex items-center justify-center">
@@ -1450,8 +1552,8 @@ export default function DiseaseDetection() {
                         className="max-h-full max-w-full object-contain"
                       />
 
-                      {/* Pathological Visual Heatmap Overlay */}
-                      {showReport && (
+                      {/* The weed sample is already the model's annotated output. */}
+                      {showReport && !isWeedDetection && (
                         <div className="absolute inset-0 pointer-events-none">
                           {simulationMode === 'diseased' ? (
                             // Diseased early blight hotspots
@@ -1599,6 +1701,8 @@ export default function DiseaseDetection() {
                 Model confidence: {apiData.prediction.confidence}% (Required: 60%+)
               </div>
             </motion.div>
+          ) : isWeedDetection ? (
+            <WeedDetectionReport data={apiData} />
           ) : (
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -1615,14 +1719,18 @@ export default function DiseaseDetection() {
                       <div className="flex justify-between items-start mb-6 border-b border-white/5 pb-4">
                         <div>
                           <span className="text-xs text-[#9CA3AF] uppercase font-mono tracking-wider">{activeTrans.registryLabel || 'AI Plant Doctor Registry'}</span>
-                          <h2 className="text-2xl font-black text-[#F9FAFB] tracking-wide">{activeTrans.reportTitle}</h2>
+                          <h2 className="text-2xl font-black text-[#F9FAFB] tracking-wide">
+                            {isWeedDetection ? 'YOLO Weed Detection Report' : activeTrans.reportTitle}
+                          </h2>
                         </div>
                         <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
-                          simulationMode === 'diseased'
+                          isWeedDetection
+                            ? 'bg-yellow-500/10 border-yellow-500/30 text-yellow-300'
+                            : simulationMode === 'diseased'
                             ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
                             : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                         }`}>
-                          {simulationMode === 'diseased' ? activeTrans.pathologyFlagged : activeTrans.healthyBaseline}
+                          {isWeedDetection ? 'WEED DETECTED' : (simulationMode === 'diseased' ? activeTrans.pathologyFlagged : activeTrans.healthyBaseline)}
                         </span>
                       </div>
 
@@ -1636,7 +1744,7 @@ export default function DiseaseDetection() {
                           </div>
                           <div className="p-3.5 rounded-xl border border-white/[0.04] bg-white/[0.01]">
                             <span className="text-[10px] text-[#9CA3AF] block font-mono uppercase tracking-wider">{activeTrans.diseaseLabel}</span>
-                            <span className={`text-sm font-bold mt-1.5 block ${simulationMode === 'diseased' ? 'text-red-400' : 'text-green-400'}`}>
+                            <span className={`text-sm font-bold mt-1.5 block ${isWeedDetection ? 'text-yellow-300' : (simulationMode === 'diseased' ? 'text-red-400' : 'text-green-400')}`}>
                               {apiData ? apiData.prediction.disease : (simulationMode === 'diseased' ? activeTrans.diseaseVal : activeTrans.diseaseValH)}
                             </span>
                           </div>

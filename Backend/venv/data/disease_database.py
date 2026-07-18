@@ -6,6 +6,71 @@ prevention protocols, and recommended bio-control products for all 15 supported 
 """
 
 DISEASE_DB = {
+    "weed": {
+        "name": "Weed detected",
+        "crop": "Field scene",
+        "severity": "Detected",
+        "confidence_text": "YOLO object detection",
+        "description": "The crop/weed model detected objects labelled \"weed\" in this demonstration image. This model has two detection labels: crop and weed. It does not identify a weed species, plant disease, severity, yield loss, or treatment requirement.",
+        "symptoms": [
+            "Detected class: weed",
+            "Detection result is an object label, not a disease diagnosis",
+            "Confirm the plant and its growth stage in the field before acting"
+        ],
+        "causes": [
+            "Not predicted by the model",
+            "Not predicted by the model",
+            "Not predicted by the model"
+        ],
+        "recommended_actions": [
+            "Inspect the detected plant in person and confirm the weed species",
+            "Use your crop's local integrated weed-management guidance",
+            "Record the location if repeat detections occur"
+        ],
+        "treatment_steps": [
+            "Verify the detection against the original image and field conditions.",
+            "Identify the weed species before choosing any control method.",
+            "Follow locally approved crop and label guidance if control is needed.",
+            "Re-scan the area after management to check for remaining weeds."
+        ],
+        "prevention_steps": [
+            "Scout field edges and rows regularly.",
+            "Prevent weeds from setting seed where practical.",
+            "Use crop-specific mulch, cover-crop, and rotation practices.",
+            "Keep a record of recurring weed locations."
+        ],
+        "estimated_yield_loss": "Not estimated by this model",
+        "spread_risk": "Not estimated by this model",
+        "disease_stage": "Object detected",
+        "recovery_timeline": [
+            "Step 1: Confirm the detected weed in the field.",
+            "Step 2: Select and document an appropriate management action."
+        ],
+        "recommended_products": [
+            {"name": "Field inspection", "desc": "Confirm the weed species and crop stage before treatment.", "freq": "Before any management action", "rating": "Required", "impact": "Prevents a detector label from being treated as a species-level recommendation."},
+            {"name": "Crop-specific guidance", "desc": "Consult local extension guidance and product labels for the identified species.", "freq": "After species confirmation", "rating": "Required", "impact": "Keeps management appropriate to the crop and local regulations."},
+            {"name": "Follow-up scan", "desc": "Capture a new image after management to monitor the area.", "freq": "After management", "rating": "Recommended", "impact": "Provides a record of the detected area and any remaining weeds."}
+        ],
+        "similar_cases": [
+            "This demonstration report is based on the model's weed label, not a named weed species.",
+            "Use field verification for species identification and control decisions."
+        ],
+        "detection": {
+            "class_name": "weed",
+            "class_id": 1,
+            "bbox": {
+                "x_min": 0.25,
+                "y_min": 1260.95,
+                "x_max": 436.08,
+                "y_max": 1589.61
+            },
+            "frame": {"width": 2112, "height": 1584},
+            "detection_count": 19,
+            "crop_count": 0,
+            "intervention_status": "Manual intervention required",
+            "zone": "MH-Weed16 crop-with-weeds sample"
+        }
+    },
     "Pepper__bell___Bacterial_spot": {
         "name": "Pepper Bell Bacterial Spot",
         "crop": "Pepper Bell (Capsicum annuum)",
